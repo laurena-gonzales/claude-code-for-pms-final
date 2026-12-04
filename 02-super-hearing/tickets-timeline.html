@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who filed what and when</title>
+<style>
+:root{--text-primary:#1a1a1a;--text-secondary:#666;--text-muted:#878787;--border:rgba(11,11,11,.10);--surface-1:#fff;--bg-neutral:#f1f1f1;--font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--text-primary:#efefef;--text-secondary:#9c9c9c;--text-muted:#878787;--border:rgba(255,255,255,.10);--surface-1:#191919;--bg-neutral:#2a2a2a}}
+body{margin:0;padding:24px 16px;background:var(--surface-1);color:var(--text-primary);font-family:var(--font-sans)}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+p.sub{font-size:14px;color:var(--text-secondary);margin:0 0 16px}
+#legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 8px;font-size:12px;color:var(--text-secondary)}
+p.note{font-size:12px;color:var(--text-muted);margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Who filed what and when</h1>
+<p class="sub">155 support tickets by handler, 29 Jun to 7 Sep 2026, with the 4.2 release and the four September interviews. Hover a mark for details.</p>
+<div id="legend"></div>
+<div id="chart"></div>
+<p class="note">Source: support_tickets table and the Customer interviews database (Rook wiki). Theme labels are my classification (keyword query plus a hand read of every ticket). Dark-mode tickets are counted under "Other tickets". Fictional teaching scenario.</p>
+</main>
+<script>
+const raw=`3001 0629 GP o
+3002 0630 OB o
+3003 0701 BC o
+3004 0702 DO o
+3005 0704 RK a
+3006 0704 YD f
+3007 0705 LP o
+3008 0706 GP o
+3009 0706 TA o
+3010 0707 RK o
+3011 0708 SF o
+3012 0709 TA o
+3013 0710 MS o
+3014 0711 RK a
+3015 0711 FH f
+3016 0713 GP o
+3017 0714 BC a
+3018 0714 DO o
+3019 0714 BC o
+3020 0715 MS o
+3021 0715 YD o
+3022 0716 MS d
+3023 0718 DO o
+3024 0719 FH o
+3025 0720 LP o
+3026 0721 OB o
+3027 0723 SF o
+3028 0723 TA o
+3029 0724 RK o
+3030 0727 DO o
+3031 0728 LP o
+3032 0729 RK o
+3033 0729 YD d
+3034 0730 RK a
+3035 0730 BC o
+3036 0801 TA a
+3037 0801 MS o
+3038 0802 GP o
+3039 0804 BC o
+3040 0804 TA o
+3041 0805 SF o
+3042 0806 BC o
+3043 0807 OB o
+3044 0807 FH o
+3045 0809 FH o
+3046 0809 YD o
+3047 0810 TA o
+3048 0811 TA a
+3049 0812 BC g
+3050 0812 OB f
+3051 0813 MA g
+3052 0813 BC f
+3053 0813 GP o
+3054 0814 MS f
+3055 0814 OB g
+3056 0814 OB g
+3057 0814 LP o
+3058 0814 SF o
+3059 0815 DO o
+3060 0815 TA g
+3061 0815 TA o
+3062 0815 OB o
+3063 0816 SF g
+3064 0816 MS g
+3065 0816 TA o
+3066 0816 GP o
+3067 0816 RK o
+3068 0817 LP q
+3069 0818 MS f
+3070 0818 RK f
+3071 0818 YD o
+3072 0818 SF f
+3073 0819 TA g
+3074 0819 LP f
+3075 0819 FH o
+3076 0819 BC o
+3077 0819 DO o
+3078 0820 YD q
+3079 0820 LP q
+3080 0820 TA f
+3081 0820 DO q
+3082 0821 MS o
+3083 0821 DO o
+3084 0821 FH f
+3085 0821 RK g
+3086 0822 FH g
+3087 0822 RK o
+3088 0822 DO q
+3089 0822 LP q
+3090 0823 SF o
+3091 0823 YD q
+3092 0823 LP o
+3093 0823 GP f
+3094 0823 SF q
+3095 0824 BC o
+3096 0824 DO q
+3097 0824 LP q
+3098 0825 OB o
+3099 0825 GP g
+3100 0825 YD o
+3101 0825 MS o
+3102 0825 OB o
+3103 0825 DO o
+3104 0826 DO q
+3105 0826 YD q
+3106 0826 SF q
+3107 0826 LP q
+3108 0826 GP f
+3109 0827 BC o
+3110 0827 FH o
+3111 0828 LP q
+3112 0828 DO q
+3113 0828 SF d
+3114 0828 YD o
+3115 0828 LP o
+3116 0829 SF q
+3117 0829 TA o
+3118 0829 LP g
+3119 0829 DO o
+3120 0830 DO q
+3121 0830 FH g
+3122 0830 LP q
+3123 0830 TA f
+3124 0830 RK o
+3125 0830 FH d
+3126 0830 YD q
+3127 0831 YD o
+3128 0901 LP q
+3129 0901 DO q
+3130 0901 BC o
+3131 0901 MS g
+3132 0901 RK f
+3133 0901 SF o
+3134 0902 LP o
+3135 0902 OB o
+3136 0902 MS o
+3137 0903 SF q
+3138 0903 LP q
+3139 0903 DO q
+3140 0903 BC o
+3141 0903 GP o
+3142 0904 DO f
+3143 0904 YD q
+3144 0904 MS o
+3145 0904 YD o
+3146 0905 DO q
+3147 0905 LP q
+3148 0905 DO g
+3149 0905 RK o
+3150 0906 OB o
+3151 0906 TA o
+3152 0907 SF o
+3153 0907 DO q
+3154 0907 GP o
+3155 0907 SF q`;
+const names={LP:'Linda Pruitt',DO:'Desmond Okafor',SF:'Simone Fischer',YD:'Yusuf Demir',OB:'Owen Bramwell',TA:'Teresa Alvarez',BC:'Beatrice Calloway',MS:'Marjorie Sung',FH:'Farid Haddad',RK:'Renata Kovač',GP:'Graham Petrov',MA:'Mr. Ambrose',AD:'Aunt Dot',KP:'Kip',HL:'Halloran'};
+const order=['LP','DO','SF','YD','OB','TA','BC','MS','FH','RK','GP','MA','AD','KP','HL'];
+const interviews=[['MA','0902'],['AD','0903'],['KP','0904'],['HL','0905']];
+const label={q:'far fewer pings',g:'gone before answer',a:'far-away ping (pre-4.2)',f:'filters',d:'dark mode',o:'other'};
+const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const base=Date.UTC(2026,5,29);
+const dayIdx=s=>Math.round((Date.UTC(2026,+s.slice(0,2)-1,+s.slice(2))-base)/864e5);
+const fmt=s=>(+s.slice(2))+' '+mon[+s.slice(0,2)-1];
+const tickets=raw.split('\n').map(l=>{const p=l.split(' ');return{n:p[0],d:p[1],h:p[2],t:p[3]}});
+const X0=118,X1=662,DAYS=70,PX=(X1-X0)/DAYS,TOP=46,RH=24,GAP=16,W=680;
+const rowY=i=>TOP+i*RH+RH/2+(i>=12?GAP:0);
+const H=TOP+15*RH+GAP+30;
+const xs=d=>X0+d*PX;
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,o){const e=el('text',{x:x.toFixed(1),y:y.toFixed(1),'font-size':o.size||11,'text-anchor':o.anchor||'start'},p);e.style.fill=o.fill||'var(--text-secondary)';e.style.fontFamily='var(--font-sans)';e.textContent=s;return e}
+const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':'Timeline of 155 support tickets by handler with the 4.2 release on 12 August and the four handler interviews on 2 to 5 September'});
+document.getElementById('chart').appendChild(svg);
+const rel=dayIdx('0812');
+const shade=el('rect',{x:xs(rel).toFixed(1),y:TOP-4,width:(X1-xs(rel)+6).toFixed(1),height:H-TOP-22},svg);shade.style.fill='var(--bg-neutral)';shade.style.opacity='0.5';
+order.forEach((k,i)=>{const y=rowY(i);const l=el('line',{x1:X0-4,x2:X1+4,y1:y,y2:y},svg);l.style.stroke='var(--border)';l.style.strokeWidth='0.5';txt(svg,X0-12,y+4,names[k],{anchor:'end',size:12,fill:'var(--text-primary)'})});
+const sepY=rowY(11)+RH/2+GAP/2+1;
+txt(svg,0,sepY+4,'Interviewed, filed no tickets',{size:11,fill:'var(--text-muted)'});
+for(let d=0;d<=DAYS;d+=7){const x=xs(d);const dt=new Date(base+d*864e5);const l=el('line',{x1:x.toFixed(1),x2:x.toFixed(1),y1:H-26,y2:H-22},svg);l.style.stroke='var(--text-muted)';l.style.strokeWidth='1';txt(svg,x,H-9,mon[dt.getUTCMonth()]+' '+dt.getUTCDate(),{anchor:'middle',size:11})}
+const rl=el('line',{x1:xs(rel).toFixed(1),x2:xs(rel).toFixed(1),y1:TOP-12,y2:H-22,'stroke-dasharray':'4 3'},svg);rl.style.stroke='var(--text-secondary)';rl.style.strokeWidth='1.2';
+txt(svg,xs(rel)-5,14,'4.2 ships 12 Aug',{anchor:'end',size:12,fill:'var(--text-primary)'});
+const i0=xs(dayIdx('0902')),i1=xs(dayIdx('0905'));
+const br=el('line',{x1:i0.toFixed(1),x2:i1.toFixed(1),y1:34,y2:34},svg);br.style.stroke='#6a4ce2';br.style.strokeWidth='2';
+txt(svg,i1+8,28,'Interviews',{anchor:'end',size:12,fill:'var(--text-primary)'});
+txt(svg,i1+8,41,'2 to 5 Sep',{anchor:'end',size:11});
+const layerOrder=['o','d','f','a','q','g'];
+const seen={};
+tickets.slice().sort((a,b)=>layerOrder.indexOf(a.t)-layerOrder.indexOf(b.t)).forEach(t=>{
+  const i=order.indexOf(t.h);const key=t.h+t.d;seen[key]=seen[key]||0;const off=seen[key]*5;seen[key]++;
+  const x=xs(dayIdx(t.d))+off,y=rowY(i);const tip=t.n+', '+fmt(t.d)+', '+names[t.h]+': '+label[t.t];
+  let m;
+  if(t.t==='q'){m=el('circle',{cx:x.toFixed(1),cy:y,r:4.5},svg);m.style.fill='#f47230'}
+  else if(t.t==='g'){m=el('rect',{x:(x-4.2).toFixed(1),y:(y-4.2).toFixed(1),width:8.4,height:8.4},svg);m.style.fill='#257de0'}
+  else if(t.t==='a'){m=el('polygon',{points:x.toFixed(1)+','+(y-5)+' '+(x+5).toFixed(1)+','+(y+4)+' '+(x-5).toFixed(1)+','+(y+4)},svg);m.style.fill='#00b894'}
+  else if(t.t==='f'){m=el('circle',{cx:x.toFixed(1),cy:y,r:3.5},svg);m.style.fill='none';m.style.stroke='var(--text-secondary)';m.style.strokeWidth='1.3'}
+  else{m=el('circle',{cx:x.toFixed(1),cy:y,r:2.4},svg);m.style.fill='var(--text-muted)'}
+  el('title',{},m).textContent=tip});
+interviews.forEach(([k,d])=>{const x=xs(dayIdx(d)),y=rowY(order.indexOf(k));
+  const m=el('polygon',{points:x.toFixed(1)+','+(y-8)+' '+(x+8).toFixed(1)+','+y+' '+x.toFixed(1)+','+(y+8)+' '+(x-8).toFixed(1)+','+y},svg);
+  m.style.fill='#6a4ce2';m.style.stroke='var(--surface-1)';m.style.strokeWidth='1.5';
+  el('title',{},m).textContent='Interview, '+fmt(d)+', '+names[k]});
+const c={};tickets.forEach(t=>{const k=t.t==='d'?'o':t.t;c[k]=(c[k]||0)+1});
+const lg=[['Far fewer pings ('+c.q+')','<circle cx="6" cy="6" r="4.5" fill="#f47230"/>'],['Gone before answer ('+c.g+')','<rect x="1.8" y="1.8" width="8.4" height="8.4" fill="#257de0"/>'],['Far-away ping, pre-4.2 ('+c.a+')','<polygon points="6,1 11,10 1,10" fill="#00b894"/>'],['Filters ('+c.f+')','<circle cx="6" cy="6" r="3.5" fill="none" stroke="currentColor" stroke-width="1.3"/>'],['Other tickets ('+c.o+')','<circle cx="6" cy="6" r="2.4" fill="currentColor" opacity="0.6"/>'],['Interview (4)','<polygon points="6,0 12,6 6,12 0,6" fill="#6a4ce2"/>']];
+document.getElementById('legend').innerHTML=lg.map(x=>'<span style="display:flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">'+x[1]+'</svg>'+x[0]+'</span>').join('');
+</script>
+</body>
+</html>
