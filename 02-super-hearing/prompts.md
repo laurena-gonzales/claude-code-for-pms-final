@@ -16,9 +16,63 @@ comparison of the two. It then saves your work to GitHub.
 
 ### 1.
 
+Where do we have information about customer interviews?
+
 ### 2.
 
+do we have any other interview data to pull from or anything else that even led us to build 4.2 in the first place?
+
 ### 3.
+
+Don't pull the tickets or database data yet. Interview me so I can build a 95% confidence level of the stakeholder interview synthesis.
+
+### 4.
+
+add back in the caveat
+
+### 5.
+
+Can we commit this to the right .md to document this analysis in github before moving on to lab B?
+
+### 6.
+
+What are responders versus handlers?
+
+### 7.
+
+Back to the tickets data in lab 2. Can you create a version for me of what the data can tell us and what it can't tell us, an executive summary, and list out key themes?
+
+### 8.
+
+Can you add a section for what this tells us about release 4.2?
+
+### 9.
+
+What are takeaways I need to know from this incident data?
+
+### 10.
+
+Can you put this ticket synthesis in the prompts.md file with lab a?
+
+### 11.
+
+Create a visualization for who filed what and when over time. Factor in interviews as well.
+
+### 12.
+
+Can you now pull in the pings data?
+
+### 13.
+
+Update Labs B and C
+
+### 14.
+
+let's put together a one pager strategy doc. let's keep it succinct with each section being no more than 3 sentences. sections include: 1. problem and current situation, 2. how we know and supporting data 3. what want to do about it (stack ranked hypotheses), 4. gaps in understanding, 5. next steps
+
+### 15.
+
+reformat this with bullets where applicable
 
 ---
 

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 hype reel</title>
+<style>
+:root{--bg:#0a0a14;--fg:#f4f4f8;--muted:#9a9ab0}
+body{margin:0;padding:20px 16px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin:0 0 12px}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0a0a14}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button{font:inherit;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid #3a3a52;background:#1a1a2e;color:var(--fg);cursor:pointer}
+button:hover{background:#25253f}
+button:disabled{opacity:.5;cursor:default}
+a#dl{display:none;font-size:14px;color:#7fb3ff}
+p.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Module 2: Super Hearing, 45-second hype reel</h1>
+<canvas id="c" width="1280" height="720" role="img" aria-label="45-second animated recap of the Module 2 findings on Rook Dispatch release 4.2"></canvas>
+<div class="row">
+  <button id="play">Play with sound</button>
+  <button id="rec">Play and save as .webm</button>
+  <a id="dl" download="module-2-hype.webm">Download the video</a>
+</div>
+<p class="note">45 seconds, with a generated beat. "Play and save as .webm" records the canvas and the beat while it plays and gives you a download link at the end. Rook Industries is a fictional teaching scenario. Figures come from the pings table, the 155 support tickets and the four handler interviews.</p>
+</main>
+<script>
+const C=document.getElementById('c'),g=C.getContext('2d');
+const W=1280,H=720,DUR=45,BPM=128;
+const FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const BG='#0a0a14',FG='#f4f4f8',MUTED='#9a9ab0',OR='#f47230',BL='#257de0',AQ='#00b894',VI='#8a72ff';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=t=>1-Math.pow(1-clamp(t),3);
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const slam=p=>1+(1-ease(p))*0.7;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+let A=1;
+function T(s,x,y,size,color,o={}){
+  g.save();g.globalAlpha=A*(o.al===undefined?1:o.al);g.translate(x,y);const sc=o.sc||1;g.scale(sc,sc);
+  g.fillStyle=color;g.font=(o.w||800)+' '+size+'px '+FONT;g.textAlign=o.a||'center';g.textBaseline='middle';g.fillText(s,0,0);g.restore();
+}
+function R(x,y,w,h,color,al,r){
+  g.save();g.globalAlpha=A*(al===undefined?1:al);g.fillStyle=color;
+  if(r&&g.roundRect){g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}else g.fillRect(x,y,w,h);g.restore();
+}
+function bg(t){
+  g.globalAlpha=1;g.fillStyle=BG;g.fillRect(0,0,W,H);
+  const pulse=1-((t*BPM/60)%1);
+  const grad=g.createRadialGradient(W/2,H/2,20,W/2,H/2,520+pulse*70);
+  grad.addColorStop(0,'rgba(138,114,255,0.22)');grad.addColorStop(1,'rgba(138,114,255,0)');
+  g.fillStyle=grad;g.fillRect(0,0,W,H);
+  g.save();g.globalAlpha=0.05;g.fillStyle='#fff';
+  for(let i=-2;i<12;i++){const x=((i*150+t*40)%1800)-200;g.save();g.translate(x,0);g.transform(1,0,-0.5,1,0,0);g.fillRect(0,0,50,H);g.restore()}
+  g.restore();
+}
+const scenes=[
+ [0,4,(lt,p)=>{
+   T('ROOK DISPATCH',W/2,200,34,MUTED,{w:700,al:seg(lt,0.1,0.5)});
+   T('MODULE 2',W/2,290,64,OR,{sc:slam(seg(lt,0.2,0.6)),al:seg(lt,0.2,0.4)});
+   T('SUPER HEARING',W/2,410,128,FG,{sc:slam(seg(lt,0.6,1.1)),al:seg(lt,0.6,0.8)});
+   T('What actually went wrong with 4.2?',W/2,540,40,MUTED,{w:600,al:seg(lt,2,2.6)});
+ }],
+ [4,9,(lt,p)=>{
+   T('12 AUG',W/2,260,200,OR,{sc:slam(seg(lt,0,0.5)),al:seg(lt,0,0.2)});
+   T('Release 4.2 ships',W/2,400,56,FG,{w:700,al:seg(lt,0.8,1.2)});
+   T('Ping wait: 90s to 60s',W/2,500,44,BL,{w:700,al:seg(lt,2,2.5)});
+   T('Closeness weight: 45% to 60%',W/2,570,44,AQ,{w:700,al:seg(lt,3,3.5)});
+ }],
+ [9,14,(lt,p)=>{
+   const items=[[155,'support tickets',OR],[1696,'pings analysed',BL],[4,'handler interviews',VI]];
+   T('THE EVIDENCE',W/2,130,40,MUTED,{w:700,al:seg(lt,0,0.4)});
+   items.forEach((it,i)=>{
+     const x=230+i*410,s=0.4+i*0.35,k=ease(seg(lt,s,s+1.2));
+     T(fmt(it[0]*k),x,330,150,it[2],{al:seg(lt,s,s+0.3)});
+     T(it[1],x,440,36,FG,{w:600,al:seg(lt,s+0.5,s+1)});
+   });
+ }],
+ [14,19,(lt,p)=>{
+   const q='by the time he’s actually got a thumb on the screen — it’s gone.';
+   const n=Math.floor(q.length*seg(lt,0.4,3));
+   T('“',W/2,170,160,OR,{al:seg(lt,0,0.4)});
+   const words=q.slice(0,n);
+   const mid=q.indexOf('on the screen');
+   T(words.slice(0,mid),W/2,310,52,FG,{w:700});
+   if(n>mid)T(words.slice(mid),W/2,380,52,FG,{w:700});
+   T('Aunt Dot, handler for Vesper',W/2,520,34,MUTED,{w:600,al:seg(lt,3.2,3.8)});
+ }],
+ [19,24,(lt,p)=>{
+   T('PING COMPLAINTS IN TICKETS',W/2,120,40,MUTED,{w:700,al:seg(lt,0,0.4)});
+   T('BEFORE 12 AUG',360,250,34,BL,{w:700,al:seg(lt,0.2,0.6)});
+   T('0',360,380,200,BL,{sc:slam(seg(lt,0.3,0.8)),al:seg(lt,0.3,0.5)});
+   T('SINCE',920,250,34,OR,{w:700,al:seg(lt,1.2,1.6)});
+   T(fmt(45*ease(seg(lt,1.3,2.8))),920,380,200,OR,{al:seg(lt,1.3,1.5)});
+   T('gone before I could answer  ·  far fewer pings',W/2,560,34,FG,{w:600,al:seg(lt,3,3.6)});
+ }],
+ [24,30,(lt,p)=>{
+   T('MISSED PINGS',W/2,120,44,MUTED,{w:700,al:seg(lt,0,0.4)});
+   T('2.3%',330,300,150,BL,{al:seg(lt,0.2,0.5)});
+   T('→',W/2,300,100,FG,{al:seg(lt,0.8,1.1)});
+   const v=2.3+(18-2.3)*ease(seg(lt,1.0,2.4));
+   T(v.toFixed(1)+'%',950,300,150,OR,{al:seg(lt,1.0,1.2)});
+   T('~7x',W/2,470,150,FG,{sc:slam(seg(lt,2.6,3.1)),al:seg(lt,2.6,2.8)});
+   T('After a miss, the next ping goes out 92s later, now 62s',W/2,610,32,MUTED,{w:600,al:seg(lt,3.8,4.4)});
+ }],
+ [30,36,(lt,p)=>{
+   const vals=[49,48,48,50,50,49,43,16,6,3],base=600,maxH=330,x0=110,step=76,bw=54;
+   T('4 RESPONDERS: PINGS A WEEK',W/2,90,40,MUTED,{w:700,al:seg(lt,0,0.4)});
+   vals.forEach((v,i)=>{
+     const k=ease(seg(lt,0.3+i*0.18,0.8+i*0.18)),h=v/50*maxH*k;
+     R(x0+i*step,base-h,bw,h,i<6?BL:OR,1,6);
+     if(i>=6)T(String(v),x0+i*step+bw/2,base-h-22,28,FG,{w:700,al:k});
+   });
+   R(x0-10,base,step*10,3,MUTED,0.6);
+   T('29 Jun',x0+bw/2,base+30,22,MUTED,{w:600});
+   T('31 Aug',x0+9*step+bw/2,base+30,22,MUTED,{w:600});
+   T('49 → 3',1030,300,110,OR,{al:seg(lt,3,3.4),sc:slam(seg(lt,3,3.5))});
+   T('Vesper · Farlight',1030,390,28,FG,{w:600,al:seg(lt,3.6,4)});
+   T('The Undertow · Meteor Mite',1030,426,28,FG,{w:600,al:seg(lt,3.6,4)});
+   T('Other 12: 123 → 162',1030,500,32,AQ,{w:700,al:seg(lt,4.4,4.9)});
+ }],
+ [36,41,(lt,p)=>{
+   T('Handlers said it.',W/2,230,100,VI,{sc:slam(seg(lt,0.2,0.6)),al:seg(lt,0.2,0.4)});
+   T('Tickets counted it.',W/2,370,100,OR,{sc:slam(seg(lt,1.4,1.8)),al:seg(lt,1.4,1.6)});
+   T('Pings proved it.',W/2,510,100,AQ,{sc:slam(seg(lt,2.6,3.0)),al:seg(lt,2.6,2.8)});
+ }],
+ [41,45,(lt,p)=>{
+   T('NEXT',W/2,170,48,MUTED,{w:700,al:seg(lt,0,0.4)});
+   T('Rebuild acceptance scores',W/2,270,64,FG,{al:seg(lt,0.3,0.7)});
+   T('Check travel times',W/2,350,64,FG,{al:seg(lt,0.8,1.2)});
+   T('Fix forward',W/2,430,64,FG,{al:seg(lt,1.3,1.7)});
+   T('MODULE 2 ✓',W/2,560,96,OR,{sc:slam(seg(lt,2.2,2.7)),al:seg(lt,2.2,2.4)});
+ }]
+];
+function draw(t){
+  t=clamp(t,0,DUR);bg(t);A=1;
+  let sc=scenes.find(s=>t>=s[0]&&t<s[1])||scenes[scenes.length-1];
+  const lt=t-sc[0],len=sc[1]-sc[0];
+  A=Math.min(1,lt/0.25,(len-lt)/0.25);if(t>=DUR-0.01)A=1;A=Math.max(A,0);
+  sc[2](lt,lt/len);
+  A=1;R(0,H-8,W*t/DUR,8,OR,0.9);
+  g.globalAlpha=1;
+}
+window.drawAt=draw;
+let playing=false,t0=0,raf=0,recorder=null,ac=null;
+function loop(){
+  const t=(performance.now()-t0)/1000;
+  if(t>=DUR){draw(DUR);finish();return}
+  draw(Math.max(0,t));raf=requestAnimationFrame(loop);
+}
+function startAudio(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  const master=ac.createGain();master.gain.value=0.7;master.connect(ac.destination);
+  const dest=ac.createMediaStreamDestination();master.connect(dest);
+  const start=ac.currentTime+0.1,spb=60/BPM;
+  const nb=ac.createBuffer(1,Math.floor(ac.sampleRate*0.2),ac.sampleRate),nd=nb.getChannelData(0);
+  for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const notes=[55,55,65.41,73.42];
+  for(let b=0;b*spb<DUR-0.2;b++){
+    const t=start+b*spb;
+    const k=ac.createOscillator(),kg=ac.createGain();k.type='sine';
+    k.frequency.setValueAtTime(150,t);k.frequency.exponentialRampToValueAtTime(40,t+0.12);
+    kg.gain.setValueAtTime(1,t);kg.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+    k.connect(kg);kg.connect(master);k.start(t);k.stop(t+0.3);
+    const h=ac.createBufferSource();h.buffer=nb;const hf=ac.createBiquadFilter();hf.type='highpass';hf.frequency.value=7000;
+    const hg=ac.createGain();const ht=t+spb/2;hg.gain.setValueAtTime(0.18,ht);hg.gain.exponentialRampToValueAtTime(0.001,ht+0.06);
+    h.connect(hf);hf.connect(hg);hg.connect(master);h.start(ht);h.stop(ht+0.08);
+    const bo=ac.createOscillator(),bf=ac.createBiquadFilter(),bgn=ac.createGain();bo.type='sawtooth';
+    bo.frequency.value=notes[Math.floor(b/4)%4];bf.type='lowpass';bf.frequency.value=320;
+    const bt=t+spb/2;bgn.gain.setValueAtTime(0.28,bt);bgn.gain.exponentialRampToValueAtTime(0.001,bt+spb*0.45);
+    bo.connect(bf);bf.connect(bgn);bgn.connect(master);bo.start(bt);bo.stop(bt+spb*0.5);
+  }
+  master.gain.setValueAtTime(0.7,start+DUR-1.2);master.gain.linearRampToValueAtTime(0,start+DUR);
+  return dest;
+}
+function setBusy(b){document.getElementById('play').disabled=b;document.getElementById('rec').disabled=b}
+function play(record){
+  if(playing)return;playing=true;setBusy(true);
+  document.getElementById('dl').style.display='none';
+  const dest=startAudio();
+  if(record&&window.MediaRecorder){
+    const stream=C.captureStream(30);
+    const mixed=new MediaStream([...stream.getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+    const chunks=[];recorder=new MediaRecorder(mixed,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{const a=document.getElementById('dl');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.style.display='inline';a.textContent='Download the video (.webm)'};
+    recorder.start(250);
+  }
+  t0=performance.now()+100;raf=requestAnimationFrame(loop);
+}
+function finish(){
+  playing=false;setBusy(false);
+  if(recorder&&recorder.state!=='inactive'){setTimeout(()=>{recorder.stop();recorder=null},300)}
+  if(ac){setTimeout(()=>{ac.close();ac=null},600)}
+}
+document.getElementById('play').onclick=()=>play(false);
+document.getElementById('rec').onclick=()=>play(true);
+draw(0.9);
+</script>
+</body>
+</html>
