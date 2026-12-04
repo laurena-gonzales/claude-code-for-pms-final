@@ -42,6 +42,27 @@ Confidence by claim:
 
 Judgement calls: the sample is skewed (Halloran barely uses the console, Kip has two responders), so Dot and Ambrose carry the most weight. To raise confidence: more handlers (especially large rosters), dates and timing for missed callouts, and a second interviewer to check prompting. Off-topic asks (text size, dark mode, alert sounds, Supply requisitions) are kept as a separate list for the console redesign, not part of this finding.
 
-**Lab B, the tickets:** Based on the tickets, here is what we found: ___.
+**Lab B, the tickets:** Based on the tickets, here is what we found: after 12 Aug, handlers filed two new kinds of ping complaint that did not exist before the release. Responders are receiving far fewer pings (30 tickets, all open, from only 4 handlers), and responders are losing jobs before they can answer (15 tickets, all open, from 11 handlers). Weekly tickets rose from about 8 to between 21 and 32. The tickets show when it started and what handlers are seeing. They cannot show how often it happens, how many responders it reaches, or why.
+
+**Caveat:** Every ticket is a handler's account, not a responder's. The "used to get about twelve a week" figures are recollection, and no ticket gives the seconds a responder actually had. Only handlers who file tickets appear, and of the four interviewed in Lab A only Ambrose filed one. The 30 "far fewer pings" tickets are about four responders, so the count overstates how widespread that problem is.
+
+Source: `support_tickets` table, 155 tickets, 29 Jun to 7 Sep 2026. Theme counts are my classification (keyword query plus a hand read of every ticket). Full write-up: `02-super-hearing/lab-b-tickets-summary.md`.
+
+Key themes:
+
+| Theme | Tickets | Handlers | First filed |
+|---|---|---|---|
+| Far fewer pings / "is my account still active?" | 30 | 4 | 17 Aug |
+| Gone before the responder could answer | 15 | 11 | 12 Aug (release day) |
+| Filter persistence (welcome, but resets and shared-computer problems) | about 16 | many | 4 Jul |
+| Far-away pings (before 4.2 only; none after) | 6 | 3 | 4 Jul to 11 Aug |
+| Dark mode | 4 | 4 | 16 Jul |
+| Supply and other console asks, present before and after | the rest | various | throughout |
+
+What the tickets say about 4.2:
+- **Supported:** Both ping problems began with 4.2 (no ticket of either kind before 12 Aug). The proximity change matches six pre-release far-away-ping complaints, which stop after the release. No ticket asked for a shorter ping wait.
+- **Consistent, not proven:** "Gone before answer" fits the 60-second wait (the Support Lead made the same link). "Far fewer pings" fits closeness weighted up to 60%, but nothing says where the quiet responders are. The two may feed each other, because a timed-out ping lowers recent acceptance and the score never fades back.
+- **Against a simple story:** The Undertow is one of the quiet responders, yet a crew expected him for a job because he is "based right by there". 62 of the 107 tickets since release are other themes.
+- **Would settle it:** the `pings` table (ping-to-withdrawal seconds and take, turn-down and miss rates before and after 12 Aug), `travel_times` for the quiet responders, and Wen Li and Marcus Oyelaran on whether the reweighting was meant to cover responders who turn jobs down.
 
 **Lab C, both piles:** The trouble with 4.2 is ___.
