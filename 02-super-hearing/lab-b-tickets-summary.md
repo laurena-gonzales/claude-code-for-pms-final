@@ -93,6 +93,21 @@ These need the database or people, not the tickets:
 
 ---
 
+## Update: checked against the pings table
+
+I later checked the tickets against the `pings` table (1,696 pings, 16 responders, 29 Jun to 6 Sep). It confirms the two ping problems and corrects one detail. The table has no response-time column, so it can't show how long a responder actually had.
+
+- **Ping wait:** After a missed ping, the next ping goes out about 92 seconds later before 12 Aug and about 62 seconds later after it. The 90-to-60-second change is live in the data.
+- **Gone before answer:** Missed pings went from 25 of 1,085 (2.3%) to 110 of 611 (18.0%). All 16 responders are affected (4 to 9 misses each after 12 Aug, 0 to 4 before). It is easing, with weekly misses of 38, 28, 24 and 21.
+- **Far fewer pings:** Real, but concentrated in four responders: Vesper (13.7 to 4.6 a week), Farlight (11.9 to 3.0), The Undertow (11.9 to 3.8) and Meteor Mite (11.1 to 3.8). They went from about 49 pings a week to 3, and took none in the last two weeks. The other 12 responders went from about 123 pings a week to 162.
+- **Correction to the tickets:** The tickets named Farlight and The Undertow correctly, but also Halfmoon (11.0 to 8.9) and Corporal Ashgrove (10.0 to 7.8), which fell only about 20%, close to the overall dip in callouts. Vesper's and Meteor Mite's handlers (Dot and Kip) filed no tickets.
+- **Handler baselines were accurate:** "About twelve a week" matches 11.9 for Farlight and The Undertow.
+- **Not shown:** Why those four lost their pings. The steady slide fits the code's acceptance score, which never fades back, but the scores haven't been rebuilt. Meteor Mite and The Gale share a handler and an area but moved in opposite directions, so area alone doesn't explain it.
+
+So the "What would settle it" list above is now partly done: `pings` is checked. `travel_times`, the acceptance-score rebuild, and Wen Li and Marcus Oyelaran remain.
+
+---
+
 ## Where this leaves Lab B
 
 Based on the tickets, here is what we found: after 12 Aug, handlers filed two new kinds of ping complaint that did not exist before the release: responders receiving far fewer pings (30 tickets, four handlers) and responders losing jobs before they can answer (15 tickets, eleven handlers). The tickets show timing and scale of the reports but cannot show frequency, reach or cause.
