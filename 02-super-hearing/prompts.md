@@ -65,4 +65,24 @@ What the tickets say about 4.2:
 - **Against a simple story:** The Undertow is one of the quiet responders, yet a crew expected him for a job because he is "based right by there". 62 of the 107 tickets since release are other themes.
 - **Would settle it:** the `pings` table (ping-to-withdrawal seconds and take, turn-down and miss rates before and after 12 Aug), `travel_times` for the quiet responders, and Wen Li and Marcus Oyelaran on whether the reweighting was meant to cover responders who turn jobs down.
 
-**Lab C, both piles:** The trouble with 4.2 is ___.
+**Lab C, both piles:** The trouble with 4.2 is that, since the 12 Aug release, pings are reaching responders unevenly. Some responders are barely getting any, and the pings others do get are gone before they can answer. Both the interviews and the tickets describe these symptoms and date them to the release, but neither can show why they happen or how often.
+
+**Caveat:** Everything in both piles is a handler's account, not a responder's, and none of it is measured. Neither pile can say what caused the problem. Only the `pings` table can show how often and how fast.
+
+Where the two piles agree:
+- **Gone before the responder can answer:** Dot, Ambrose and Halloran (second-hand) in the interviews; 15 tickets from 11 handlers, starting on release day.
+- **Responders going quiet:** Dot and Kip in the interviews; 30 tickets from 4 handlers, starting 17 Aug.
+- **Timing:** Halloran dates it to August, and no ticket of either kind exists before 12 Aug.
+- **Side asks:** text size, dark mode, alert sounds, filter resets, requisitions and field-failure reports appear in both piles, which suggests the interviews are a fair sample of what handlers say.
+
+What only one pile shows:
+- **Interviews only:** the human texture (a responder upstairs or half into a suit when the ping lands) and Kip's "swamped" responder, The Gale.
+- **Tickets only:** scale, the 12 Aug start, handler-reported drops from about 12 pings a week to between 1 and 8, and six far-away-ping complaints before 4.2 that stop after it.
+
+Judgement calls:
+- **Ambrose** is the only person in both piles. His 13 Aug ticket and 2 Sep interview describe the same moment (Captain Vantage with his coat and one boot on), so it is counted once. The interview's "two weeks ago" is treated as a memory slip.
+- **One combined problem:** the two piles weigh the symptoms differently, so Lab C states them as one uneven-distribution problem and doesn't pick a lead.
+- **The "swamped" half** rests on Kip's one interview. No ticket reports an overloaded responder. It is an open question, not a finding.
+- **Cause:** symptoms only. Tickets and code point at the 60-second ping wait and the ranking reweight as candidates, but neither pile can test them.
+
+What would settle it: the `pings` table (seconds from ping to withdrawal, and take, turn-down and miss rates per responder before and after 12 Aug), `travel_times` for the quiet responders, and Wen Li and Marcus Oyelaran on whether the reweighting was meant to cover responders who turn jobs down. Interviews with responders, and more handlers with large rosters, would raise confidence in the handler-side picture.
