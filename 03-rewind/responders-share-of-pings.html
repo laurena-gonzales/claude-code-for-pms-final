@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every responder's share of pings</title>
+<style>
+:root{--text-primary:#1a1a1a;--text-secondary:#666;--text-muted:#878787;--border:rgba(11,11,11,.12);--surface-1:#fff;--bg-neutral:#eeeeee;--accent:#6a4ce2;--font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--text-primary:#efefef;--text-secondary:#9c9c9c;--text-muted:#878787;--border:rgba(255,255,255,.14);--surface-1:#191919;--bg-neutral:#2b2b2b;--accent:#9887ef}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 48px;background:var(--surface-1);color:var(--text-primary);font-family:var(--font-sans)}
+main{max-width:960px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+h2{font-size:16px;font-weight:500;margin:32px 0 4px}
+p.sub{font-size:14px;color:var(--text-secondary);margin:0 0 12px;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--text-secondary);margin:8px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px}
+.mini{border:1px solid var(--border);border-radius:10px;padding:8px 8px 6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mini:hover{border-color:var(--text-muted)}
+.mini.sel{border:2px solid var(--accent);padding:7px 7px 5px}
+.mini .nm{font-size:13px;font-weight:500;margin:0}
+.mini .meta{font-size:11px;color:var(--text-secondary);margin:0 0 2px}
+.mini .chg{font-size:12px;margin:2px 0 0;color:var(--text-secondary)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--text-secondary);font-size:12px}
+td.hl{font-weight:500}
+p.note{font-size:12px;color:var(--text-muted);line-height:1.5;margin:14px 0 0}
+svg text{font-family:var(--font-sans)}
+</style>
+</head>
+<body>
+<main>
+<h1>Every responder's share of all pings</h1>
+<p class="sub">Each responder's slice of the pings Dispatch sent, before and after the 12 Aug release of 4.2. Using share, not raw counts, cancels out the overall dip in callouts. Click any responder to compare them with the other 15.</p>
+<div class="legend" id="legend"></div>
+
+<h2>1. Who gained and who lost: share of all pings</h2>
+<p class="sub">Before is 29 Jun to 11 Aug (1,085 pings). After is 12 Aug to 6 Sep (611 pings). The dashed line is an equal share (1 of 16, 6.25%). Sorted by change, so the biggest losers are at the top.</p>
+<div id="dumb"></div>
+
+<h2>2. When it happened: share of all pings per week, 16 responders</h2>
+<p class="sub">Weeks start on 12 Aug and count back, so the release lines up with the start of a week. The grey band is the range of the other 15 responders. The last week is only 5 days (2 to 6 Sep).</p>
+<div class="grid" id="grid"></div>
+
+<h2>3. <span id="cardname"></span> against the other responders</h2>
+<p class="sub" id="cardsub"></p>
+<table id="card"></table>
+
+<p class="note">Source: Rook database, <code>pings</code> (1,696 rows, 29 Jun to 6 Sep 2026), <code>callouts</code> (area) and <code>responders</code> (home area, handler). Counts are small after the release (the four most affected responders have 14 to 17 pings each), so read shares with the counts beside them. The pings table has no response-time column. "Own area" means the callout area matches the responder's home area. It fell for all 16 responders after 12 Aug, but missed pings pass a callout further down the list, and the responders asked later are more likely to be from another area, so treat it as a lead, not a cause. Fictional teaching scenario.</p>
+</main>
+<script>
+const BLK=['1 Jul','8 Jul','15 Jul','22 Jul','29 Jul','5 Aug','12 Aug','19 Aug','26 Aug','2 Sep'];
+const TOT=[186,156,173,186,153,186,175,152,163,121];
+const D={
+'Captain Vantage':{h:'Mr. Ambrose',a:'Hillcrest',c:[12,11,12,9,14,13,11,17,16,15],b:[76,56,18,2,1.09,59],f:[59,42,11,6,1.34,30]},
+'Cindermark':{h:'Farid Haddad',a:'Mill District',c:[11,8,10,9,8,10,12,10,12,8],b:[57,45,11,1,1.16,46],f:[42,29,8,5,1.33,22]},
+'Corporal Ashgrove':{h:'Yusuf Demir',a:'Northfield',c:[14,5,15,6,11,10,10,7,9,3],b:[63,49,13,1,1.22,52],f:[29,19,6,4,1.34,21]},
+'Farlight':{h:'Linda Pruitt',a:'Uptown',c:[12,12,13,11,12,13,7,3,1,0],b:[75,55,17,3,1.21,59],f:[11,2,2,7,1.36,6]},
+'Halfmoon':{h:'Simone Fischer',a:'Westbury',c:[11,11,12,12,9,12,9,8,10,6],b:[69,50,19,0,1.16,56],f:[33,21,7,5,1.18,23]},
+'Ironvale':{h:'Teresa Alvarez',a:'Riverside',c:[8,8,6,12,3,11,10,9,10,10],b:[51,39,11,1,1.20,41],f:[39,26,6,7,1.23,23]},
+'Meteor Mite':{h:'Kip',a:'Eastgate',c:[15,12,8,15,8,12,8,3,2,1],b:[70,48,20,2,1.29,62],f:[14,3,3,8,1.43,9]},
+'Nightwell':{h:'Marjorie Sung',a:'Midtown',c:[16,15,15,14,16,16,16,15,23,16],b:[95,72,20,3,1.32,76],f:[70,47,15,8,1.54,38]},
+'Sgt. Bulwark':{h:'Halloran',a:'Foundry Row',c:[9,9,7,10,9,10,11,8,13,7],b:[57,43,14,0,1.21,44],f:[39,26,6,7,1.36,22]},
+'Sgt. Falkirk':{h:'Owen Bramwell',a:'Kingsbridge',c:[10,8,11,12,8,10,13,11,19,9],b:[63,50,11,2,1.24,54],f:[52,36,8,8,1.31,28]},
+'Stormwrack':{h:'Renata Kovač',a:'Southport',c:[14,13,13,17,9,15,15,20,11,17],b:[82,65,17,0,1.11,68],f:[63,45,9,9,1.21,40]},
+'The Drift':{h:'Beatrice Calloway',a:'Greenway',c:[7,5,5,7,4,8,6,8,8,6],b:[39,33,5,1,1.21,36],f:[28,18,5,5,1.36,16]},
+'The Gale':{h:'Kip',a:'Eastgate',c:[13,12,10,16,14,12,19,15,20,15],b:[82,64,14,4,1.30,76],f:[69,48,13,8,1.30,54]},
+'The Longcast':{h:'Graham Petrov',a:'Lakeshore',c:[10,5,7,8,6,8,7,12,6,7],b:[45,34,10,1,1.16,35],f:[32,21,6,5,1.28,19]},
+'The Undertow':{h:'Desmond Okafor',a:'Harborside',c:[9,9,15,12,10,13,11,1,1,1],b:[75,58,16,1,1.17,63],f:[14,3,2,9,1.14,9]},
+'Vesper':{h:'Aunt Dot',a:'Old Town',c:[15,13,14,16,12,13,10,5,2,0],b:[86,70,13,3,1.14,72],f:[17,5,3,9,1.53,10]}
+};
+const NB=1085,NA=611,EQ=100/16;
+const BLUE='#257de0',ORANGE='#f47230';
+const names=Object.keys(D);
+names.forEach(n=>{const d=D[n];d.sb=100*d.b[0]/NB;d.sa=100*d.f[0]/NA;d.delta=d.sa-d.sb;d.sh=d.c.map((v,i)=>100*v/TOT[i])});
+const order=names.slice().sort((x,y)=>D[x].delta-D[y].delta);
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tx(p,x,y,s,o){o=o||{};const e=el('text',{x:x,y:y,'font-size':o.size||11,'text-anchor':o.anchor||'start'},p);e.style.fill=o.fill||'var(--text-secondary)';if(o.weight)e.style.fontWeight=o.weight;e.textContent=s;return e}
+const pct=(v,d)=>v.toFixed(d===undefined?1:d)+'%';
+const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+let sel='Vesper';
+document.getElementById('legend').innerHTML=
+ '<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="'+BLUE+'"/></svg>Before 12 Aug</span>'+
+ '<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="'+ORANGE+'"/></svg>From 12 Aug</span>'+
+ '<span><svg width="22" height="12"><line x1="0" y1="6" x2="22" y2="6" stroke="#878787" stroke-dasharray="4 3"/></svg>Equal share (6.25%)</span>'+
+ '<span><svg width="16" height="12"><rect x="0" y="2" width="16" height="8" fill="#888" opacity=".25"/></svg>Range of the other 15</span>'+
+ '<span><svg width="14" height="12"><rect x="1" y="1" width="12" height="10" rx="3" fill="none" stroke="#6a4ce2" stroke-width="2"/></svg>Selected</span>';
+
+function dumbbell(){
+  const host=document.getElementById('dumb');host.innerHTML='';
+  const RH=26,L=150,R=700,top=34,W=790,H=top+order.length*RH+34,MAXV=12.5;
+  const x=v=>L+(R-L)*v/MAXV;
+  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':'Dumbbell chart of each responder share of all pings before and after 4.2'});host.appendChild(svg);
+  for(let v=0;v<=12;v+=2){const l=el('line',{x1:x(v),x2:x(v),y1:top-10,y2:top+order.length*RH-6},svg);l.style.stroke='var(--border)';tx(svg,x(v),H-12,v+'%',{anchor:'middle'})}
+  const e=el('line',{x1:x(EQ),x2:x(EQ),y1:top-14,y2:top+order.length*RH-4,'stroke-dasharray':'4 3'},svg);e.style.stroke='var(--text-muted)';e.style.strokeWidth='1.2';
+  order.forEach((n,i)=>{
+    const d=D[n],y=top+i*RH+RH/2,g=el('g',{tabindex:0,role:'button','aria-label':n,style:'cursor:pointer'},svg);
+    if(n===sel){const r=el('rect',{x:4,y:y-RH/2+1,width:W-8,height:RH-2,rx:6,fill:'none'},g);r.style.stroke='var(--accent)';r.style.strokeWidth='2'}
+    else el('rect',{x:4,y:y-RH/2+1,width:W-8,height:RH-2,fill:'transparent'},g);
+    tx(g,L-12,y+4,n,{anchor:'end',size:12,fill:'var(--text-primary)',weight:n===sel?600:400});
+    const ln=el('line',{x1:x(d.sb),x2:x(d.sa),y1:y,y2:y},g);ln.style.stroke=d.delta<0?ORANGE:BLUE;ln.style.strokeWidth='3';ln.style.opacity='0.55';
+    el('circle',{cx:x(d.sb),cy:y,r:5.5,fill:BLUE},g);
+    el('circle',{cx:x(d.sa),cy:y,r:5.5,fill:ORANGE},g);
+    tx(g,R+14,y+4,(d.delta>0?'+':'')+d.delta.toFixed(1)+' pts',{size:12,fill:d.delta<-2?ORANGE:'var(--text-secondary)',weight:d.delta<-2?600:400});
+    const t=el('title',{},g);t.textContent=n+': '+pct(d.sb)+' of pings before ('+d.b[0]+' pings), '+pct(d.sa)+' after ('+d.f[0]+' pings)';
+    g.addEventListener('click',()=>pick(n));g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(n)}});
+  });
+}
+function grid(){
+  const host=document.getElementById('grid');host.innerHTML='';
+  order.forEach(n=>{
+    const d=D[n],b=document.createElement('button');b.className='mini'+(n===sel?' sel':'');b.type='button';
+    b.innerHTML='<p class="nm">'+n+'</p><p class="meta">'+d.a+' · '+d.h+'</p>';
+    const W=200,H=96,x0=24,x1=192,y0=8,y1=76,MAXV=15,X=i=>x0+(x1-x0)*i/9,Y=v=>y1-(y1-y0)*v/MAXV;
+    const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',role:'img','aria-label':n+' weekly share of pings'});b.appendChild(svg);
+    const others=names.filter(m=>m!==n);
+    const lo=[],hi=[];for(let i=0;i<10;i++){const v=others.map(m=>D[m].sh[i]);lo.push(Math.min(...v));hi.push(Math.max(...v))}
+    const pts=hi.map((v,i)=>X(i)+','+Y(v)).concat(lo.map((v,i)=>[X(9-i)+','+Y(lo[9-i])]).map(s=>s[0])).join(' ');
+    const band=el('polygon',{points:pts},svg);band.style.fill='#888';band.style.opacity='0.2';
+    [0,5,10,15].forEach(v=>{const l=el('line',{x1:x0,x2:x1,y1:Y(v),y2:Y(v)},svg);l.style.stroke='var(--border)';if(v%10===0||v===5)tx(svg,x0-4,Y(v)+4,v+'%',{anchor:'end',size:10})});
+    const e=el('line',{x1:x0,x2:x1,y1:Y(EQ),y2:Y(EQ),'stroke-dasharray':'3 3'},svg);e.style.stroke='var(--text-muted)';
+    const rx=(X(5)+X(6))/2,r=el('line',{x1:rx,x2:rx,y1:y0-2,y2:y1},svg);r.style.stroke='var(--text-secondary)';r.style.strokeWidth='1';
+    for(let i=0;i<9;i++){const s=el('line',{x1:X(i),y1:Y(d.sh[i]),x2:X(i+1),y2:Y(d.sh[i+1])},svg);s.style.stroke=i>=5?ORANGE:BLUE;s.style.strokeWidth='2';s.style.strokeLinecap='round'}
+    d.sh.forEach((v,i)=>{const c=el('circle',{cx:X(i),cy:Y(v),r:2.6,fill:i>=6?ORANGE:BLUE},svg);const t=el('title',{},c);t.textContent=n+', week of '+BLK[i]+': '+d.c[i]+' of '+TOT[i]+' pings ('+pct(v)+')'});
+    tx(svg,x0,H-6,'1 Jul',{size:10});tx(svg,rx,H-6,'12 Aug',{size:10,anchor:'middle'});tx(svg,x1,H-6,'2 Sep',{size:10,anchor:'end'});
+    const c=document.createElement('p');c.className='chg';c.innerHTML=pct(d.sb)+' → <b>'+pct(d.sa)+'</b>';b.appendChild(c);
+    b.addEventListener('click',()=>pick(n));host.appendChild(b);
+  });
+}
+function card(){
+  const d=D[sel];
+  document.getElementById('cardname').textContent=sel;
+  document.getElementById('cardsub').textContent=d.a+', looked after by '+d.h+'. Cohort median is across all 16 responders (including this one).';
+  const rows=[
+   ['Pings sent',x=>x.b[0],x=>x.f[0],v=>String(Math.round(v)),'count'],
+   ['Share of all pings',x=>x.sb,x=>x.sa,v=>pct(v)],
+   ['Taken',x=>100*x.b[1]/x.b[0],x=>100*x.f[1]/x.f[0],v=>pct(v,0)],
+   ['Turned down',x=>100*x.b[2]/x.b[0],x=>100*x.f[2]/x.f[0],v=>pct(v,0)],
+   ['Missed',x=>100*x.b[3]/x.b[0],x=>100*x.f[3]/x.f[0],v=>pct(v,0)],
+   ['Average position in the ping list',x=>x.b[4],x=>x.f[4],v=>v.toFixed(2)],
+   ['Pings for their own area',x=>100*x.b[5]/x.b[0],x=>100*x.f[5]/x.f[0],v=>pct(v,0)]
+  ];
+  let h='<tr><th>Metric</th><th>'+sel+' before</th><th>'+sel+' after</th><th>Cohort median before</th><th>Cohort median after</th></tr>';
+  rows.forEach(r=>{
+    const mb=med(names.map(n=>r[1](D[n]))),ma=med(names.map(n=>r[2](D[n])));
+    h+='<tr><td>'+r[0]+'</td><td class="hl">'+r[3](r[1](d))+'</td><td class="hl">'+r[3](r[2](d))+'</td><td>'+r[3](mb)+'</td><td>'+r[3](ma)+'</td></tr>';
+  });
+  document.getElementById('card').innerHTML=h;
+}
+function pick(n){sel=n;dumbbell();grid();card()}
+dumbbell();grid();card();
+</script>
+</body>
+</html>
