@@ -74,6 +74,18 @@ let's put together a one pager strategy doc. let's keep it succinct with each se
 
 reformat this with bullets where applicable
 
+### 16.
+
+create a 45s hype video from this
+
+### 17.
+
+If I needed to put together a 2 sentence pitch on what the data is telling us (interview, support tickets, pings) what could we able to glean from it?
+
+### 18.
+
+Is there anything I need to finish from Module 2?
+
 ---
 
 ## What I found
