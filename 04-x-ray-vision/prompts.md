@@ -42,6 +42,18 @@ Ask me questions until you're 95% confident on the work.
 
 turn this hypotheses into a sharable artifact. after this is created, I want you to play the role of each stakeholder using different models: sonnet and opus. I want the stakeholders to debate until they are aligned on my proposed stack ranking and understanding of each hypothesis statement. come back to me once they're done and let me know what, if any changes, we should consider.
 
+### 8.
+
+What else from module 4 is still left open for me to complete?
+
+### 9.
+
+lab b wording is fine, but update lab c wording to what you've recommended
+
+### 10.
+
+if we proceed with the first hypothesis and revert the 60s time, can we run some kind of modeling around the data that we have to see how it'd change the shape of things?
+
 ---
 
 ## What I found

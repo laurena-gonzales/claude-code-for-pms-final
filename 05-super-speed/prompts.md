@@ -17,6 +17,8 @@ GitHub.
 
 ### 1.
 
+interview me before writing the brief and instead of what Helen is asking for, focus on my point of view from the hypotheses markdown we created.
+
 ### 2.
 
 ### 3.
@@ -25,4 +27,4 @@ GitHub.
 
 ## What I found
 
-**Lab A, the brief:** My brief fixes ___ for ___, and it leaves out ___.
+**Lab A, the brief:** My brief fixes the 60-second wait that makes pings time out and the never-fading score that keeps four responders quiet (hypotheses 1 and 2 together) for the responders who went quiet, with Helen, Marcus and Wen Li as the people who decide and act, and it leaves out the closeness weight and the seasonal dip, and only touches briefly on out-of-area pings (still a lead), roadmap trade-offs (Helen's call) and handler console controls (a bigger build, not now).
