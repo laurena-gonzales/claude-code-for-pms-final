@@ -21,7 +21,15 @@ interview me before writing the brief and instead of what Helen is asking for, f
 
 ### 2.
 
+let's start building a working prototype from the decision brief. interview me until you are confident in what i want you to build.
+
 ### 3.
+
+I'd like to see the hero's phone screen and the responder console side by side. I'd also like an overview of the context of the changes we want to make in the next release all in one layout.
+
+### 4.
+
+Play the role of the top 10 heroes and handlers that are using the solution and provide feedback on the prototype. As They're providing feedback, I want each hero and handler to have or execute their review using different models (opus, sonnet, haiku) until they are aligned and then come back to me with a prioritized list of improvements we should make to the prototype before we actually share with our team and customers. Let me know if you have any questions before proceeding.
 
 ---
 
