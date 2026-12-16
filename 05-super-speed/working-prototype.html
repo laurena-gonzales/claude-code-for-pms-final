@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch: the proposed change, working mock (team review copy)</title>
+<style>
+:root{--text:#1a1a1a;--text-2:#5c5c5c;--muted:#878787;--border:rgba(11,11,11,.14);--surface:#fff;--card:#f6f6f6;--accent:#6a4ce2;--accent-bg:rgba(106,76,226,.10);--warm:#d4561c;--warm-bg:rgba(244,114,48,.14);--blue:#257de0;--blue-bg:rgba(37,125,224,.12);--good:#00875f;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--text:#efefef;--text-2:#a8a8a8;--muted:#878787;--border:rgba(255,255,255,.16);--surface:#191919;--card:#232323;--accent:#9887ef;--accent-bg:rgba(152,135,239,.16);--warm:#f58a55;--warm-bg:rgba(244,114,48,.18);--blue:#5a9cec;--blue-bg:rgba(90,156,236,.16);--good:#3fd1a3}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 56px;background:var(--surface);color:var(--text);font-family:var(--font);line-height:1.5}
+main{max-width:980px;margin:0 auto}
+.wide main{max-width:1260px}
+h1{font-size:21px;font-weight:500;margin:0 0 4px}
+h2{font-size:16px;font-weight:500;margin:0 0 6px}
+h3{font-size:13px;font-weight:500;margin:14px 0 4px;color:var(--text-2)}
+p{margin:0 0 8px}
+.sub{color:var(--text-2);font-size:14px}
+.banner{border:1px solid var(--warm);background:var(--warm-bg);border-radius:10px;padding:8px 12px;font-size:13px;margin:12px 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--card)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:7px 14px;background:transparent}
+.seg button.on{background:var(--accent);color:#fff}
+.lbl{font-size:12px;color:var(--text-2);margin-right:6px}
+.designs{display:flex;gap:6px;flex-wrap:wrap}
+.designs button.on{border-color:var(--accent);background:var(--accent-bg)}
+.designs[aria-disabled="true"]{opacity:.4;pointer-events:none}
+button,select{font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+select{background:var(--surface);padding:6px 8px}
+button:hover{border-color:var(--text-2)}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tabs button{border-radius:999px}
+.tabs button.on{background:var(--accent-bg);border-color:var(--accent)}
+.screen{display:none}
+.screen.on{display:block}
+.phone{width:350px;max-width:100%;margin:0 auto;border:2px solid var(--text-2);border-radius:32px;padding:18px 16px 20px;background:var(--surface);min-height:560px}
+.phone .top{display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:10px}
+.panel{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);margin:10px 0}
+.big{font-size:34px;font-weight:500;line-height:1.1}
+.cd{font-size:52px;font-weight:500;text-align:center;margin:6px 0 0}
+.cdbar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin:6px 0}
+.cdbar i{display:block;height:100%;background:var(--accent);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.c{justify-content:center}
+.btn-big{padding:11px 18px;font-size:15px;border-radius:12px}
+.btn-take{background:var(--accent);border-color:var(--accent);color:#fff}
+.meta{font-size:12px;color:var(--text-2)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--text-2)}
+.chip.quiet{background:var(--warm-bg);border-color:var(--warm);color:var(--warm);font-weight:500}
+.chip.more{background:var(--blue-bg);border-color:var(--blue);color:var(--blue);font-weight:500}
+.chip.mine{border-color:var(--accent);color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;color:var(--text-2);font-weight:500}
+td.n,th.n{text-align:right}
+tr.rowlink{cursor:pointer}
+tr.rowlink:hover td{background:var(--accent-bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+.kpis .panel{margin:0}
+.kpis b{display:block;font-size:20px;font-weight:500;line-height:1.25}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.res .panel{margin:0;font-size:13px}
+.note{font-size:12px;color:var(--muted);margin-top:26px}
+details{font-size:13px;margin:8px 0}
+summary{cursor:pointer;color:var(--accent)}
+svg text{font-family:var(--font);fill:var(--text-2)}
+.bad{color:var(--warm)}
+#stage.combo{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;align-items:start}
+.ov{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:16px 0}
+.ov .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}
+.ov .grid3>div{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--card)}
+.ov h3{margin:0 0 6px;color:var(--text)}
+.ov ul{margin:0;padding-left:18px;font-size:13px}
+.ov li{margin:3px 0}
+.cmp td.cur{background:var(--accent-bg);font-weight:500}
+.cmp th.cur{color:var(--accent)}
+.ph{background:var(--warm-bg);border-radius:4px;padding:0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .panel{margin:0}
+.two .panel.sel{border-color:var(--accent)}
+.sec{margin:22px 0 6px;font-size:15px;font-weight:500}
+@media (max-width:900px){#stage.combo{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media (max-width:560px){.res{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>The proposed change, as a working mock</h1>
+<p class="sub">Built on the real ping history for 16 responders. Flip between today's rules (4.2) and the proposal, pick a way-back design, and choose who is looking. As of 6 Sep 2026. Fictional teaching scenario.</p>
+<div class="banner"><b>Team review copy.</b> Not for handlers or responders until live data and delivery logging exist. "View as" simulates roles for this review; in the product it would be a login role, not a switch. <span class="ph">Highlighted brackets</span> are names or dates Helen or Marcus must supply.</div>
+
+<div class="bar">
+ <div><span class="lbl">Rules</span><span class="seg" id="modeSeg"><button data-mode="today" class="on">Today (4.2)</button><button data-mode="proposed">Proposed</button></span></div>
+ <div><span class="lbl">Way-back design</span><span class="designs" id="designs" aria-disabled="true">
+  <button data-d="fade" class="on">Eases back over time</button><button data-d="cost">Passed-on costs less</button><button data-d="floor">A floor</button><button data-d="reentry">Guaranteed re-entry</button></span></div>
+ <div><span class="lbl">View as</span><select id="roleSel"><option value="team">Team (Helen, Marcus, Wen Li)</option><option value="dot">Aunt Dot (handler)</option><option value="linda">Linda Pruitt (handler)</option><option value="kip">Kip (handler)</option></select></div>
+ <div><span class="lbl">Phone for</span><select id="personaSel"><option>Vesper</option><option>Farlight</option><option>Meteor Mite</option><option>The Gale</option></select></div>
+</div>
+<p class="meta" id="rulesLine"></p>
+
+<div class="tabs" id="tabs">
+ <button data-s="combo" class="on">Side by side</button>
+ <button data-s="ping">Phone: incoming ping</button>
+ <button data-s="mine">Phone: my pings</button>
+ <button data-s="roster">Console: roster</button>
+ <button data-s="detail">Console: responder</button>
+ <button data-s="presenter" id="tabPresenter">Presenter view (team only)</button>
+</div>
+
+<div id="phonePick" style="display:none">
+ <div class="row" style="align-items:center;margin:0 0 10px"><span class="lbl">Phone shows</span><span class="seg" id="phoneSeg"><button data-p="mine" class="on">My pings</button><button data-p="ping">Incoming ping</button></span><span class="meta" style="margin-left:8px" id="comboHint"></span></div>
+</div>
+
+<div id="stage">
+<section id="ping" class="screen">
+ <div class="phone"><div class="top"><span id="pingWho"></span><span id="pingArea"></span></div><div id="pingBody"></div></div>
+</section>
+<section id="mine" class="screen">
+ <div class="phone"><div class="top"><span id="mineWho"></span><span>My pings</span></div><div id="mineBody"></div></div>
+</section>
+<section id="roster" class="screen">
+ <h2>Roster</h2>
+ <p class="sub" id="rosterSub"></p>
+ <div id="compare"></div>
+ <div class="panel" style="padding:4px 8px"><table id="rosterTable"></table></div>
+</section>
+<section id="detail" class="screen"><div id="detailBody"></div></section>
+</div>
+
+<section id="overview" class="screen">
+ <div class="ov">
+  <h2>Next release: what we want to change, and why</h2>
+  <p class="sub">From the brief and the stakeholder review: hold the one-number fix, measure first, run a time-boxed 90-second test, and design a way back for responders who have gone quiet. Nothing is committed until Helen decides.</p>
+  <div class="grid3">
+   <div><h3>What happened after 4.2 (12 Aug)</h3><ul>
+    <li>The ping wait went from 90s to 60s.</li>
+    <li>Pings passing on with no answer in time rose from <b>2.3% to 18.0%</b> (25 of 1,085 to 110 of 611), across all 16 responders.</li>
+    <li>Four responders fell about 70%, to about 3 pings a week. Others rose.</li>
+    <li>Callouts nobody took: 11.1% since release, against 3 to 8% a week before.</li>
+    <li class="meta">Likely, not proven: levels are rebuilt from the pings, not live.</li></ul></div>
+   <div><h3>What we'd do instead of a quick fix</h3><ul>
+    <li><b>1. Measure first</b> (Marcus, Wen Li): log response times and push delivery; replay one setting at a time, including the effect on busy responders.</li>
+    <li><b>2. Time-boxed 90s test</b> (Helen approves, Marcus signs off): one to two weeks, end date set up front. What it displaces is Helen's call.</li>
+    <li><b>3. A way back for quiet responders</b>: the tests choose between four designs. <b>Interim relief</b> is owned by Marcus, decision by <span class="ph">[date]</span>; it ships with a release because it applies to all 16.</li></ul></div>
+   <div><h3>How we'll know it worked</h3><ul>
+    <li>Passed-on pings back near 2 to 3% (18.0% now).</li>
+    <li>The four get real pings by <span class="ph">[date]</span>, not just an easing curve.</li>
+    <li>Busy responders stay at or above their usual weekly pings. Checked weekly by <span class="ph">[name, Marcus's team]</span>; Marcus can stop the test.</li>
+    <li class="meta">Open: the four's no-answer pings may not be late answers. If they are push failures or changed hours, a longer wait won't help them.</li>
+    <li class="meta">Open: was 4.2 meant to cover responders who turn jobs down? (Marcus, 14 Aug, unanswered.)</li></ul></div>
+   <div><h3>Before and during the test</h3><ul>
+    <li><b>Notice first:</b> a plain message to handlers and responders from <span class="ph">[named person]</span> on <span class="ph">[date]</span>, citing the 60s change and ticket 3051: what changes, how long, who to contact. Nadia reviews the wording. It reaches Mr. Ambrose before any ranking change touches his responders.</li>
+    <li><b>Test rules:</b> late answers (60 to 90s) are not counted against anyone. Open: past late answers can't be identified yet, because there is no response-time column.</li>
+    <li><b>Stop rule:</b> <span class="ph">[who]</span> can end the test if any responder's pings fall, within <span class="ph">[how fast]</span>. A follow-up note goes out afterwards.</li>
+    <li><b>Audience:</b> the team only for now. Handlers get the notice, later a "sample, not live" version. Responders see nothing until live data and delivery logging exist.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section id="presenter" class="screen">
+ <h2>Presenter view <span class="chip">team only</span></h2>
+ <p class="sub">Numbers for Helen, Marcus and Wen Li. Levels are estimates rebuilt from the ping history, not live values. Responders and handlers never see this page.</p>
+ <div id="presBody"></div>
+</section>
+
+<p class="note">Source: the Rook <code>pings</code>, <code>callouts</code> and <code>responders</code> tables (1,696 pings, 29 Jun to 6 Sep 2026), embedded as a snapshot. Levels are rebuilt from the pings starting everyone at neutral on 29 Jun, not the live values. "Minutes further down the list" is how the current ranking behaves: a responder with a poorer record ranks as if that many minutes further from the callout than one who has taken every ping (weight 0.25 on recent acceptance against 0.60 on closeness, over a 45-minute horizon). The proposal is replayed on the same ping history, so it shows how the level would have moved, not who would have been asked instead, and not the effect on pings per week. The 7-day easing, half cost, 0.30 floor, the 3 guaranteed pings a week and the busy-responder limit are illustrative values to test. What "today" shows on the phone and console is assumed; the "fewer pings" and "more pings" flags, the reasons, the guaranteed pings and the "phone didn't ring" button are part of the proposal, not existing features. Delivery records are not logged yet. The incoming ping is a live demo with a skip-ahead control.</p>
+</main>
+
+<script>
+const RAW={
+'Captain Vantage':['Mr. Ambrose','Hillcrest','0T,1T,1D,1T,1T,2D,2T,2T,4T,4T,5T,6T,7T,7T,7T,8T,8D,9T,9M,10T,10T,10T,11T,12D,13T,14T,15T,15T,16D,16T,17D,17D,18T,20T,20D,20T,20T,21T,22D,22D,23T,23T,23T,25M,25D,26T,27T,27T,29T,30T,31T,31T,31T,32T,32D,33T,33D,34T,34T,34D,35D,35T,36T,37T,37T,37T,37T,39T,39T,39D,39T,41D,42T,42D,43T,43T,44D,44M,45D,45T,46T,46T,48T,48T,48D,49T,50T,51T,51M,51T,52M,52D,52T,52T,53T,53T,54T,54T,54D,55T,56T,56T,56T,57M,58T,58T,58T,58D,59T,59T,59D,60T,61T,61T,62T,62T,62D,63T,64T,64D,65T,65T,65T,66T,66M,67T,67T,67D,68T,68T,68T,69D,69M,69T,69T'],
+'Cindermark':['Farid Haddad','Mill District','1T,2T,2D,2D,3T,3T,4T,5T,5T,7T,8T,8T,9T,10T,11T,12T,13D,13T,14T,15T,17T,18T,18D,19M,20T,20T,21T,21T,22T,22D,23T,23T,23D,23T,26T,27D,28T,28T,29T,30T,30T,33T,33D,34T,34D,35T,36T,37T,37T,38T,40D,40T,41T,41T,42T,43D,43T,44D,44T,45D,46T,46T,47M,48T,49T,49T,50T,50T,50T,52T,53M,54T,54D,55D,55T,56T,57T,57D,57T,58T,59D,59T,60T,60M,61M,62T,62T,63T,63T,63D,63D,65T,66T,66T,66T,67T,68T,69M,69T'],
+'Corporal Ashgrove':['Yusuf Demir','Northfield','0T,1T,2T,2T,2D,2D,3T,3T,4T,5T,7T,7T,7T,8D,8D,8T,9T,10T,10T,13T,13T,16T,17T,18T,18M,19D,19T,20T,20T,20T,20D,21T,22D,22D,22T,22T,24T,26T,26T,27T,28D,28T,30T,30T,31T,31T,31T,32T,34D,34T,35T,36T,36T,37T,37D,37D,38T,39T,40T,41T,42T,42T,43D,44T,45T,45D,46M,46D,47T,48T,49T,49D,49T,52T,52M,55D,55T,55T,56M,57T,58T,59T,60T,61D,62T,64M,64D,64T,64T,66T,67T,68T'],
+'Farlight':['Linda Pruitt','Uptown','1T,1D,2T,2D,2D,2T,2T,2T,3T,3T,4T,5T,7T,8T,9D,9T,10T,10T,10D,10D,10T,12T,12T,13T,14T,14M,16T,16T,17T,17T,18D,19D,19T,19T,19T,21T,21T,22T,22T,23M,23T,24T,24D,25T,25D,25T,26T,28T,28T,29D,30T,31T,32T,33T,33T,33D,34T,34D,34T,34T,35D,36T,37T,37T,37T,37T,38T,39D,39T,40M,40T,40D,42T,42T,42D,44T,44M,44D,45M,45M,46M,46T,51M,54D,55M,60M'],
+'Halfmoon':['Simone Fischer','Westbury','0T,1T,2T,2D,2T,3T,3T,5T,6T,6D,6D,8T,8T,9D,10T,10T,11T,11D,11D,13T,13T,14T,14T,15T,16T,17T,18D,18D,19D,19T,19T,20T,21T,22T,22T,22D,23D,23D,24T,24T,25D,26T,27T,27T,28T,28T,28T,29T,31T,31T,32T,32D,32T,34T,34D,35D,35T,37D,37T,37T,38T,38T,38T,39T,40D,40T,42T,42T,42D,44D,45M,46T,46T,46T,47M,48D,48T,49T,51D,51M,51T,52T,52T,53D,53T,55M,58T,58T,58T,58D,59T,60D,62T,62M,64T,64T,65T,66D,66T,67T,67T,68T'],
+'Ironvale':['Teresa Alvarez','Riverside','0D,0T,1T,3T,3T,4T,5T,6D,7T,8D,8T,9D,10D,13T,13T,13T,14T,15T,15D,16T,16T,18T,19T,19T,20T,23T,23D,25D,25T,26T,26T,27T,27T,28T,28D,28T,29T,32M,34T,34T,37T,37T,37T,39T,40T,41T,41D,41T,42D,42T,42T,44T,44D,46M,46T,46D,47T,49T,50T,50T,50M,51D,51M,52D,53T,55T,55T,56T,57T,57T,58M,58D,60T,60T,60T,62M,62T,62T,63T,63T,65T,65T,66T,67T,67T,67T,67M,67M,68T,68D'],
+'Meteor Mite':['Kip','Eastgate','2T,2D,3T,3T,4T,5D,5D,5D,5T,6T,6T,7T,8T,8T,8T,9T,9T,11D,11T,12D,13T,13T,13D,14T,14D,14T,15D,16T,18T,20T,20T,20D,20D,21T,21T,24M,24D,24T,24T,25T,25D,25D,26T,26T,28T,28T,28T,29T,29M,29T,31T,31D,31T,33T,34T,34D,35T,36T,37D,37T,38D,38T,38D,38T,40T,40T,40T,42D,42T,43T,44D,45M,45M,46M,47T,47T,48M,50D,51T,52M,54M,59D,61M,68M'],
+'Nightwell':['Marjorie Sung','Midtown','1T,1T,1M,2T,2T,2T,2T,3D,3T,4T,5T,5D,6T,6D,6T,7T,7T,7D,8D,9T,9T,9D,9T,11D,12T,12T,12T,13T,13T,15M,15T,15T,15T,15T,17D,17T,17T,17T,17T,18T,19T,20D,20T,20T,21T,21T,21D,22T,22T,23T,23T,23T,24T,24T,24D,24T,25M,25D,26T,26T,28T,28T,29T,30D,30T,31T,32D,32T,32T,32D,33D,33T,33T,34T,34T,35T,35D,35T,35T,37D,37T,38T,38T,39T,39T,39T,39T,40T,40D,40T,42T,42T,42T,43D,43T,44T,44T,45T,46D,47D,47T,47M,48M,48D,48D,48T,49M,49T,50D,50T,50T,51T,51T,52T,52D,53T,53T,53T,54T,54T,54T,55M,55T,55T,56T,56T,58T,58T,58T,59T,59D,59T,59D,60D,60D,60T,60T,61T,61M,61T,61T,61M,62T,62D,63T,64D,64T,64M,64T,65T,65D,65D,66T,66T,66T,67D,67T,67T,67T,68T,68T,68T,69T,69T,69M'],
+'Sgt. Bulwark':['Halloran','Foundry Row','0T,1D,1T,2T,2T,2T,3T,4D,6T,7T,7T,8T,10T,11D,12T,12D,12T,13T,14T,15D,15T,17D,17T,17T,18T,18T,19T,20T,24T,24D,24T,25T,25T,25D,26T,27T,27T,29D,30T,30D,30T,31D,31T,33T,33T,35T,36T,37T,38T,38T,38T,39T,40D,40D,42D,43T,43T,46M,46T,47T,47D,47M,48D,48T,49T,50T,50D,50T,51T,51T,52T,53T,53M,53T,57D,57T,59D,59M,59T,60T,61M,61T,62T,62T,62T,63M,63T,63D,64T,66T,66T,67M,67T,68T,68T,69T'],
+'Sgt. Falkirk':['Owen Bramwell','Kingsbridge','0T,0T,1T,1T,3T,4T,5T,5M,6T,6T,7T,8M,8T,8T,9T,9T,9D,9T,9T,13T,14T,14T,16D,17D,17D,18T,18T,19T,19T,19T,20T,21D,21T,23T,23D,24T,25T,25T,25T,26T,27T,28T,28T,29D,29T,30T,34D,34T,34T,34T,35T,35T,36T,37D,37T,37D,38T,39T,40T,40T,42D,42T,42T,44D,44T,45T,45M,45T,45M,46T,47T,49T,50T,50D,50T,50T,51T,51D,51T,53M,53T,55T,55T,55M,56D,56T,57M,58T,58T,58T,59T,61T,61T,61T,61D,62M,62T,62T,62T,63T,63T,63T,63T,64T,64D,64T,65T,65T,65M,66T,66D,67T,68T,69D,69M'],
+'Stormwrack':['Renata Kovač','Southport','0T,2T,3T,3T,3T,4T,4D,4T,4T,5T,5D,5D,6T,7T,8T,9T,9T,10D,11D,11T,12T,12T,13T,13T,13T,13T,15T,15T,16T,16T,17T,17D,18D,18T,18D,19T,20T,20T,21D,22D,22T,24T,24T,25T,25T,26T,26T,26T,26T,26T,27T,27T,28T,28T,29T,29D,29T,29D,30D,32T,33T,33T,33T,34T,34T,35D,35T,37T,38T,38T,38T,39T,39D,39T,40T,40T,41D,41T,42T,42T,43T,43D,44T,44T,44T,44M,44M,45M,46D,47T,47T,47D,49D,49T,50T,50D,50T,51T,51T,52T,52T,53T,53M,53M,53T,55T,55T,55T,56T,56T,56T,56D,56T,56M,57T,57M,57D,58T,59T,60T,60D,60T,61T,61T,61T,62T,63T,64T,65M,65T,66T,66T,67T,67T,67D,67T,68T,68T,68T,68T,68T,68T,69T,69D,69M'],
+'The Drift':['Beatrice Calloway','Greenway','0T,0T,1T,5T,5D,6T,7D,8T,8T,8T,9T,10T,14T,14D,14T,18T,19T,19T,20T,22T,23T,24D,24T,26T,27T,28T,29T,31T,32T,33T,34D,37M,38T,39T,39T,39T,41T,42T,42T,44M,44T,47D,47M,48T,49T,51T,51T,52M,52T,53T,54D,56T,56T,58T,59T,59T,61D,62M,62T,64T,64T,65M,66T,66T,66D,69D,69T'],
+'The Gale':['Kip','Eastgate','0T,0T,0T,0T,1D,2T,3T,4T,4T,5T,5M,6D,6T,7T,7D,7T,8D,8T,9D,9T,12T,13T,13T,13T,13T,14T,14T,14T,14D,15T,16D,16T,17T,17T,18T,18T,18D,19T,22D,22T,23D,23T,23T,24T,24T,25M,25T,25T,25T,26T,27T,27T,28T,29T,29T,29T,30T,32T,32T,32T,33T,34T,34M,34D,34T,35T,35D,35T,36T,36T,37T,38D,38D,41T,41T,41T,41T,41T,42T,43T,43M,43T,44M,45M,45T,46T,46T,46D,46T,47D,48T,48D,48T,49T,49T,49D,49T,49T,50T,50T,50D,51M,52D,53T,53T,54T,54T,54M,55T,55T,56T,56M,56M,57T,57T,57D,58T,58T,60T,60D,60T,60T,60T,61T,62T,62D,62D,62T,62T,62T,63D,63D,64T,64T,64T,64M,65T,66T,66T,66M,67T,67T,67T,67T,67T,68T,68T,68T,68T,68D,68T'],
+'The Longcast':['Graham Petrov','Lakeshore','0D,3T,4D,4T,4T,4T,6T,7T,7M,7T,8T,12T,13T,13D,14T,15T,16T,16T,17T,19T,19D,20T,21D,23T,24T,25T,25T,26T,27D,28T,28T,30D,30T,31T,33T,34D,36T,37D,37T,37D,38T,39T,41T,43T,43T,45T,45T,46D,46T,47D,47M,49T,51T,53T,53M,53T,54D,54T,55T,56M,56M,56D,57T,57T,61T,62D,62T,62T,63M,64T,66T,67T,67T,68T,68T,69D,69T'],
+'The Undertow':['Desmond Okafor','Harborside','0T,0T,0D,0T,0T,0D,1D,2T,2T,4T,4T,5T,7T,8D,8T,8T,9T,9T,10T,10D,10T,11T,12T,14T,14M,16T,16T,17T,17T,17T,18D,18D,18T,18T,19T,21D,21D,21T,21T,21T,23T,23T,24T,24T,26T,27T,27D,27T,28T,28T,29T,29T,30T,30T,30T,32T,32D,33D,33T,33T,36T,36D,37T,37T,37D,38T,39D,39T,39T,39T,39T,40T,42T,42T,43D,44M,45M,45T,45T,45M,46M,46M,48D,49D,49T,50M,53M,59M,68M'],
+'Vesper':['Aunt Dot','Old Town','0T,1D,1T,2T,2T,2T,3T,3T,4T,4T,4D,5T,5T,6D,7T,8M,8T,8T,9T,10T,12T,12D,12T,12T,12D,13T,13T,14T,14T,14T,15T,16T,16T,16T,17D,17T,18T,18M,18T,20T,20T,20T,21D,21D,21T,23T,23T,23T,23T,23T,24T,25T,26T,26D,27T,27T,28T,28T,29T,29T,29T,30T,31M,31T,31T,31T,32T,32T,33D,36T,36T,36T,36T,37T,37T,38T,38T,38D,38T,39T,39T,39D,40T,42T,42D,43T,45M,46T,46M,47T,47D,47T,48M,48M,48T,49T,51M,55M,55D,55M,56D,58M,64M']
+};
+const VESPER_RECENT={64:['Old Town',1,'A retired lion tamer has barricaded the public library.'],58:['Old Town',1,'A woman in a brass diving suit is holding a sit-in at the power station.'],56:['Old Town',1,'A man dressed as a lighthouse is climbing the television mast.'],55:['mixed',0,''],51:['Old Town',1,'A retired stage magician has jammed every radio in the market.'],49:['Old Town',2,'A woman on stilts is painting the town hall green.'],48:['mixed',0,'']};
+const VESPER_55=[['Lakeshore',2,'A retired lion tamer has taken the keys to the tram yard.','M'],['Midtown',1,'A man dressed as a lighthouse is painting the town hall green.','D'],['Old Town',1,'A man who insists he is a statue is lifting parked cars outside the stadium.','M']];
+
+const REL=44,END=69,LASTWK=63,DELIVERY_LOGGED=false,BUSY_X=1.4;
+const DATA={};
+for(const n in RAW){DATA[n]={h:RAW[n][0],a:RAW[n][1],ev:RAW[n][2].split(',').map(s=>({d:parseInt(s,10),o:s.slice(-1)}))}}
+const NAMES=Object.keys(DATA).sort();
+const ROLES={team:{label:'Team',resp:null},dot:{label:'Aunt Dot',resp:['Vesper']},linda:{label:'Linda Pruitt',resp:['Farlight']},kip:{label:'Kip',resp:['Meteor Mite','The Gale']}};
+let mode='today',design='fade',role='team',persona='Vesper',screen='combo',sel='Vesper',phoneSel='mine';
+const $=id=>document.getElementById(id);
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const allowed=n=>ROLES[role].resp===null||ROLES[role].resp.includes(n);
+const myResp=()=>NAMES.filter(allowed);
+
+/* ---------- rules and levels ---------- */
+const TODAY={miss:.12,floor:0,half:0,wait:60};
+function propRules(d){return d==='fade'?{miss:.12,floor:0,half:7,wait:90}:d==='cost'?{miss:.06,floor:0,half:0,wait:90}:d==='floor'?{miss:.12,floor:.3,half:0,wait:90}:{miss:.12,floor:0,half:0,wait:90}}
+function rules(){return mode==='today'?TODAY:propRules(design)}
+const DNAME={fade:'Eases back over time',cost:'Passed-on costs less',floor:'A floor',reentry:'Guaranteed re-entry'};
+const DTXT={fade:'The gap to neutral halves every 7 days, whether or not you are asked.',cost:'A ping that passes on with no answer counts half as much as a "no".',floor:'Nobody can sit lower in the list than a set limit.',reentry:'Responders with fewer pings than usual are guaranteed up to 3 pings a week, wherever they sit in the list (3 is illustrative).'};
+function applyEv(L,o,r){return clamp(L+(o==='T'?.08:o==='D'?-.12:-r.miss),r.floor,1)}
+function levels(ev,r){let L=.5,i=0;const out=[];
+  for(let d=0;d<=END;d++){while(i<ev.length&&ev[i].d===d){L=applyEv(L,ev[i].o,r);i++}
+    if(r.half){L=clamp(.5+(L-.5)*Math.pow(.5,1/r.half),r.floor,1)}out.push(L)}return out}
+const MIN=L=>(1-L)*18.75;
+const lvlWord=m=>m<3?'about where it usually is':m<8?'a little lower than usual':m<14?'lower than usual':'much lower than usual';
+const fmtD=d=>new Date(Date.UTC(2026,5,29+d)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const OUT={T:'Taken',D:'Turned down',M:'No answer in time'};
+function stats(n){
+  const ev=DATA[n].ev,before=ev.filter(e=>e.d<REL),after=ev.filter(e=>e.d>=REL);
+  const usual=before.length/(REL/7),last=ev.filter(e=>e.d>=LASTWK).length;
+  const tk=a=>a.filter(e=>e.o==='T').length,mm=a=>a.filter(e=>e.o==='M').length;
+  return{before,after,usual,last,lastPing:ev[ev.length-1],quiet:last<.5*usual,busy:usual>0&&last>=BUSY_X*usual,
+    tB:tk(before),tA:tk(after),mB:mm(before),mA:mm(after)};
+}
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const lvl=(n,r)=>levels(DATA[n].ev,r)[END];
+function flagChips(n,s){
+  if(mode!=='proposed')return'';
+  return(s.quiet?'<span class="chip quiet">Fewer pings than usual</span>':'')+(s.busy?'<span class="chip more">More pings than usual</span>':'');
+}
+
+/* ---------- controls ---------- */
+function resetAll(){resetPing();render()}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));$('designs').setAttribute('aria-disabled',mode==='proposed'?'false':'true');resetAll()}));
+document.querySelectorAll('#designs button').forEach(b=>b.addEventListener('click',()=>{if(mode!=='proposed')return;design=b.dataset.d;document.querySelectorAll('#designs button').forEach(x=>x.classList.toggle('on',x===b));resetAll()}));
+$('roleSel').addEventListener('change',e=>setRole(e.target.value));
+$('personaSel').addEventListener('change',e=>{persona=e.target.value;sel=persona;resetAll()});
+document.querySelectorAll('#phoneSeg button').forEach(b=>b.addEventListener('click',()=>{phoneSel=b.dataset.p;document.querySelectorAll('#phoneSeg button').forEach(x=>x.classList.toggle('on',x===b));setScreen(screen)}));
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setScreen(b.dataset.s)));
+function setRole(r){
+  role=r;$('roleSel').value=r;
+  if(!allowed(persona)){persona=myResp()[0]}
+  sel=persona;$('personaSel').value=persona;
+  [...$('personaSel').options].forEach(o=>o.disabled=!allowed(o.value));
+  $('tabPresenter').style.display=role==='team'?'':'none';
+  if(screen==='presenter'&&role!=='team')screen='combo';
+  resetAll();setScreen(screen);
+}
+function setScreen(s){
+  screen=s;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  const combo=s==='combo';
+  $('phonePick').style.display=combo?'block':'none';
+  document.body.classList.toggle('wide',combo);
+  $('stage').classList.toggle('combo',combo);
+  const show=combo?[phoneSel,'detail',...(role==='team'?['overview']:[])]:[s];
+  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',show.includes(x.id)));
+  if(combo){sel=persona;renderDetail()}
+  if(s==='presenter')renderPresenter();
+}
+function rulesText(){
+  const who=role==='team'?'Viewing as the team: all 16 responders, estimates and the presenter view.':'Viewing as '+ROLES[role].label+': your own responders only.';
+  const base=mode==='today'?'Today (4.2): a ping waits 60 seconds. A ping that passes on with no answer counts the same as a "no", and nothing eases that back.':'Proposed, '+DNAME[design].toLowerCase()+': a ping waits 90 seconds. '+DTXT[design];
+  return base+' '+who;
+}
+
+/* ---------- live ping ---------- */
+let t=0,timer=null,answered=null;const MAXT=90;
+function resetPing(){clearInterval(timer);timer=null;t=0;answered=null;renderPing()}
+function startTimer(){if(timer||answered||t>=MAXT)return;timer=setInterval(()=>{t=Math.min(MAXT,t+1);if(t>=MAXT||answered){clearInterval(timer);timer=null}renderPing()},1000);renderPing()}
+function current(){const w=rules().wait;if(answered)return answered;if(t>=w)return{o:'M',at:w,auto:true};return null}
+function renderPing(){
+  $('pingWho').textContent=persona;$('pingArea').textContent=DATA[persona].a;
+  const wait=rules().wait,el=$('pingBody'),cur=current();
+  if(!cur){
+    const left=Math.max(0,wait-t);
+    el.innerHTML=`<div class="meta">New callout · ${DATA[persona].a}</div>
+    <div class="panel"><b>A retired lion tamer has barricaded the public library.</b></div>
+    <div class="cd">${left}s</div><div class="cdbar"><i style="width:${(left/wait)*100}%"></i></div>
+    <p class="meta" style="text-align:center">${wait}-second wait${timer?'':' · clock paused'}</p>
+    <div class="row c" style="margin:12px 0"><button class="btn-big btn-take" id="bTake">Take it</button><button class="btn-big" id="bDown">Turn down</button></div>`;
+    $('bTake').onclick=()=>answer('T');$('bDown').onclick=()=>answer('D');
+  }else if(answered){
+    el.innerHTML=`<div class="panel"><p class="meta">${answered.late?'You answered at '+answered.at+'s, after the wait ended.':'You answered at '+answered.at+'s.'}</p><p><b>${answered.o==='T'?'You took it.':'You turned it down.'}</b></p>${answered.late?'<p class="meta">At 60 seconds the callout passed to the next responder. If they took it, it is theirs. If nobody had, it can still be yours.</p>':''}</div>`;
+  }else{
+    el.innerHTML=`<div class="panel"><p class="bad"><b>Nobody took it in time.</b></p><p class="meta">The ${wait} seconds ran out and the callout passed to the next responder.</p></div>
+    ${mode==='today'&&t<MAXT?`<div class="row c"><button id="bLate">Answer anyway, at ${t}s</button></div><p class="meta" style="text-align:center">Today, at 60s the callout has already gone to the next responder. If they took it, it is theirs. Under the proposal it stays with you until 90s.</p>`:''}`;
+    if($('bLate'))$('bLate').onclick=()=>{clearInterval(timer);timer=null;answered={o:'T',at:t,late:true};renderPing()};
+  }
+  el.insertAdjacentHTML('beforeend',`<div class="row c" style="margin-top:12px"><button id="bStart">${timer?'Clock running':'Start the clock'}</button><button id="bSkip">Skip ahead 15s</button><button id="bReset">Start over</button></div><p class="meta" style="text-align:center;margin-top:8px">Demo: start the clock, then take it, turn it down, or let it run out.</p>`);
+  $('bStart').onclick=startTimer;
+  $('bSkip').onclick=()=>{if(!answered){t=Math.min(MAXT,t+15);if(t>=MAXT){clearInterval(timer);timer=null}renderPing()}};
+  $('bReset').onclick=resetPing;
+  if(screen==='presenter')renderPresenter();
+}
+function answer(o){clearInterval(timer);timer=null;answered={o,at:t};renderPing()}
+function outcomeUnder(act,w){if(act.o==='D')return'D';if(act.auto)return'M';return act.at<w?act.o:'M'}
+
+/* ---------- phone: my pings ---------- */
+const rang={};
+function weekly(n){const ev=DATA[n].ev,a=[];for(let b=-6;b<=3;b++)a.push({b,c:ev.filter(e=>e.d>=REL+7*b&&e.d<REL+7*b+7).length});return a}
+function barChart(n,w,h){
+  const a=weekly(n),max=Math.max(16,...a.map(x=>x.c)),pl=26,pb=20,pt=8,bw=(w-pl-6)/a.length;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Pings per week for ${n}">`;
+  [0,8,16].forEach(v=>{const y=h-pb-(h-pb-pt)*v/max;s+=`<line x1="${pl}" x2="${w}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-4}" y="${y+4}" font-size="10" text-anchor="end">${v}</text>`});
+  a.forEach((x,i)=>{const bh=(h-pb-pt)*x.c/max,xx=pl+i*bw;s+=`<rect x="${xx+3}" y="${h-pb-bh}" width="${bw-6}" height="${bh}" rx="2" fill="${x.b>=0?'var(--warm)':'var(--blue)'}"><title>Week of ${fmtD(REL+7*x.b)}: ${x.c} pings${x.b===3?' (5 days)':''}</title></rect>`});
+  const rx=pl+6*bw;s+=`<line x1="${rx}" x2="${rx}" y1="${pt}" y2="${h-pb}" stroke="var(--text-2)"/><text x="${rx+3}" y="${pt+8}" font-size="10">12 Aug</text>`;
+  s+=`<text x="${pl}" y="${h-5}" font-size="10">1 Jul</text><text x="${w}" y="${h-5}" font-size="10" text-anchor="end">2 Sep (5 days)</text></svg>`;
+  return s;
+}
+function renderMine(){
+  const n=persona,s=stats(n),r=rules(),lp=s.lastPing;
+  $('mineWho').textContent=n;
+  const word=lvlWord(MIN(lvl(n,r)));
+  let h=`<div class="panel"><div class="meta">Pings in the last 7 days</div><div class="big">${s.last}</div><div class="meta">You usually get about ${Math.round(s.usual)} a week</div></div>
+   <div class="panel"><div class="meta">Your last ping</div><b>${fmtD(lp.d)}</b> · ${OUT[lp.o].toLowerCase()}${s.last===0?'<div class="meta" style="margin-top:4px">No pings in the last 7 days.</div>':''}</div>
+   <div class="panel" style="padding-bottom:6px"><div class="meta">Pings per week</div>${barChart(n,320,120)}</div>`;
+  if(mode==='proposed'&&s.quiet){
+    h+=`<div class="panel"><h3 style="margin-top:0">What changed</h3>
+     <p>On 12 Aug the wait for a ping was cut from 90 to 60 seconds. Since then more pings have passed on before they were answered, for every responder. This came from a system change, not your performance.</p>
+     ${DELIVERY_LOGGED?`<p>${s.mA} of your last ${s.after.length} pings got no answer in time. We are checking whether they reached your phone.</p>`:`<p class="meta">We don't have records yet of whether every ping reached your phone.</p>`}
+     <h3>What happens next</h3>
+     <p>${DTXT[design]} The wait becomes 90 seconds.</p>
+     <p>Right now your place in the list is <b>${word}</b> <span class="meta">(estimate, rebuilt from your ping history)</span>.</p>
+     <p>Back near usual: <b>not yet known</b>. Faster help is decided by Rook's engineering manager by <span class="ph">[date]</span>.</p></div>`;
+  }
+  h+=`<div class="panel"><div class="row" style="align-items:center"><button id="bNoRing" ${rang[n]?'disabled':''}>${rang[n]?'Thanks, noted (mock)':'My phone didn’t ring'}</button></div><p class="meta" style="margin:6px 0 0">Tap if a ping never reached your phone. It helps us find out.</p></div>`;
+  $('mineBody').innerHTML=h;
+  $('bNoRing').onclick=()=>{rang[n]=true;renderMine();if(screen==='combo'||screen==='detail')renderDetail()};
+}
+
+/* ---------- console ---------- */
+function cardFor(n){
+  const s=stats(n),d=DATA[n];
+  return `<div class="panel${n===sel?' sel':''}"><b>${n}</b> <span class="meta">${d.a}</span><br>${flagChips(n,s)}
+   <p style="margin:6px 0 0;font-size:13px">${s.last} ${s.last===1?'ping':'pings'} in the last 7 days (usually about ${Math.round(s.usual)})<br>Last ping ${fmtD(s.lastPing.d)}<br>Since 12 Aug: took ${s.tA} of ${s.after.length}</p></div>`;
+}
+function renderCompare(){
+  const rs=myResp();
+  $('compare').innerHTML=(role!=='team'&&rs.length>1)?`<h3 style="margin-top:0">Your responders side by side</h3><div class="two">${rs.map(cardFor).join('')}</div><div style="height:10px"></div>`:'';
+}
+function renderRoster(){
+  const staff=role==='team';
+  const rows=myResp().map(n=>({n,s:stats(n),m:MIN(lvl(n,rules()))}));
+  rows.sort((a,b)=>mode==='proposed'?(((b.s.quiet?2:b.s.busy?1:0)-(a.s.quiet?2:a.s.busy?1:0))||a.n.localeCompare(b.n)):a.n.localeCompare(b.n));
+  $('rosterSub').textContent=(staff?'All 16 responders (staff role). ':'Your responders only. ')+(mode==='proposed'?'Flags: fewer than half the usual pings in the last 7 days, or at least 1.4 times the usual. Click a responder.':'Today the console shows no flags (assumed for this mock). Click a responder.');
+  let h='<tr><th>Responder</th>'+(staff?'<th>Handler</th>':'')+'<th>Area</th><th class="n">Pings, last 7 days</th><th class="n">Usual a week</th><th>Last ping</th><th class="n">Taken since 12 Aug</th><th>Status</th></tr>';
+  rows.forEach(x=>{const d=DATA[x.n];
+    h+=`<tr class="rowlink" data-n="${x.n}"><td>${x.n}</td>${staff?`<td>${d.h}</td>`:''}<td>${d.a}</td><td class="n">${x.s.last}</td><td class="n">${Math.round(x.s.usual)}</td><td>${fmtD(x.s.lastPing.d)}</td><td class="n">${x.s.tA} of ${x.s.after.length}</td><td>${flagChips(x.n,x.s)}</td></tr>`});
+  $('rosterTable').innerHTML=h;
+  document.querySelectorAll('#rosterTable tr.rowlink').forEach(tr=>tr.addEventListener('click',()=>{sel=tr.dataset.n;persona=sel;$('personaSel').value=sel;resetPing();render();setScreen('detail')}));
+  renderCompare();
+}
+const supportSent={};
+function renderDetail(){
+  const n=sel,d=DATA[n],s=stats(n),r=rules(),prop=propRules(design);
+  const reason=mode==='proposed'&&s.quiet?`<div class="panel"><h3 style="margin-top:0">Why ${n} has fewer pings than usual</h3>
+    <p>On 12 Aug the wait for a ping was cut from 90 to 60 seconds. Since then ${s.mA} of ${s.after.length} pings (${pct(s.mA,s.after.length)}%) passed on with no answer in time, against ${s.mB} of ${s.before.length} (${pct(s.mB,s.before.length)}%) before. Pings that pass on lower how often a responder is asked. ${DELIVERY_LOGGED?'':'We have no delivery records yet, so we cannot tell whether those pings reached the phone.'}</p>
+    <p><b>Under the proposal:</b> ${DTXT[design]} The wait becomes 90 seconds.</p></div>`:'';
+  const now=mode==='proposed'&&s.quiet?`<div class="panel"><h3 style="margin-top:0">What's happening now</h3>
+    <p><b>What Rook is doing:</b> measuring first (response times and push delivery), then a time-boxed 90-second test. Faster help for responders with fewer pings is Marcus's decision, by <span class="ph">[date]</span>.</p>
+    <p><b>One optional check today:</b> ask ${n} whether their phone rang on ${fmtD(s.lastPing.d)}, and tell Rook if it didn't. If you've already done that, there is nothing to check yet.</p>
+    <p><b>Contact:</b> <span class="ph">[named person]</span>, reply within <span class="ph">[time]</span>.</p>
+    <p class="meta">What you can say to ${n} today: "Pings dropped for several responders after the 12 Aug change. It isn't you, and Rook is working on it."</p></div>`:'';
+  const busy=mode==='proposed'&&s.busy?`<div class="panel"><h3 style="margin-top:0">What this change may mean for ${n}</h3>
+    <p>${n} gets more pings than usual right now. When quieter responders are brought back up the list, ${n} may be asked a little less often.</p>
+    <p><b>Limit:</b> ${n} should stay at or above the usual ${Math.round(s.usual)} pings a week. Checked weekly by <span class="ph">[name, Marcus's team]</span>. Marcus can stop the test if it isn't holding.</p></div>`:'';
+  const rec=d.ev.slice(-8).reverse();let recent='';
+  rec.forEach(e=>{let area='',what='';
+    if(n==='Vesper'){const v=VESPER_RECENT[e.d];if(v&&v[0]!=='mixed'){area=v[0];what=v[2]}else if(e.d===55){const x=VESPER_55.find(z=>z[3]===e.o);if(x){area=x[0];what=x[2]}}}
+    recent+=`<tr><td>${fmtD(e.d)}</td><td>${OUT[e.o]}</td><td>${area}</td><td>${what}</td><td class="meta">${DELIVERY_LOGGED?'Delivered':'Not yet logged'}</td></tr>`});
+  const L0=lvl(n,TODAY),L1=lvl(n,prop);
+  $('detailBody').innerHTML=`${role!=='team'?`<div id="cmpIn">${(()=>{const rs=myResp();return rs.length>1?`<h3 style="margin-top:0">Your responders side by side</h3><div class="two">${rs.map(cardFor).join('')}</div><div style="height:10px"></div>`:''})()}</div>`:''}
+   <h2>${n} <span class="meta">· ${d.a}${role==='team'?' · looked after by '+d.h:''}</span> ${flagChips(n,s)}</h2>
+   <div class="kpis">
+    <div class="panel"><div class="meta">Last ping</div><b>${fmtD(s.lastPing.d)}</b><span class="meta">${OUT[s.lastPing.o].toLowerCase()}</span></div>
+    <div class="panel"><div class="meta">Pings, last 7 days</div><b>${s.last}</b><span class="meta">usually about ${Math.round(s.usual)} a week</span></div>
+    <div class="panel"><div class="meta">Since 12 Aug</div><b>Took ${s.tA} of ${s.after.length}</b><span class="meta">before: ${s.tB} of ${s.before.length}</span></div>
+    <div class="panel"><div class="meta">No answer in time, before / since</div><b>${pct(s.mB,s.before.length)}% → ${pct(s.mA,s.after.length)}%</b></div>
+   </div>
+   ${now}${busy}${reason}
+   <div class="panel"><h3 style="margin-top:0">Pings per week</h3>${barChart(n,520,150)}<p class="meta">Blue before 12 Aug, orange since.</p></div>
+   ${mode==='today'?'<div class="panel"><p class="meta">No reason is shown today (assumed for this mock).</p></div>':''}
+   <div class="panel"><h3 style="margin-top:0">Recent pings</h3><table><tr><th>Date</th><th>Outcome</th><th>Callout area</th><th>Callout</th><th>Reached phone?</th></tr>${recent}</table>${rang[n]?`<p class="meta" style="margin-top:8px">${n} tapped "my phone didn't ring" (mock).</p>`:''}</div>
+   <div class="row" style="align-items:center"><button id="bSupport" ${supportSent[n]?'disabled':''}>${supportSent[n]?'Sent to Support (mock)':'Tell Support about '+n}</button><span class="meta">Sends your note straight to Nadia's team.</span></div>
+   <details><summary>Engineering detail</summary><p class="meta">The number lives here, so it never appears on the phone or the default console. Rebuilt recent-acceptance level on 6 Sep: ${L0.toFixed(2)} under today's rules${mode==='proposed'?`, ${L1.toFixed(2)} under ${DNAME[design].toLowerCase()}`:''} (estimate, not live). Rules: +0.08 for a take, -0.12 for a "no", ${mode==='proposed'&&design==='cost'?'-0.06':'-0.12'} for a ping that passes on${mode==='proposed'&&design==='fade'?', gap to neutral halving every 7 days':''}${mode==='proposed'&&design==='floor'?', floor of 0.30':''}. Minutes further down the list = (1 - level) x 0.25 / 0.60 x 45.</p></details>`;
+  $('bSupport').onclick=()=>{supportSent[n]=true;renderDetail()};
+}
+
+/* ---------- presenter view ---------- */
+function lineChart(n,w,h){
+  const ev=DATA[n].ev,l0=levels(ev,TODAY),l1=levels(ev,rules()),pl=30,pb=20,pt=8,x0=2;
+  const X=d=>pl+(w-pl-4)*(d-x0)/(END-x0),Y=m=>h-pb-(h-pb-pt)*m/20;
+  const path=l=>l.map((L,d)=>d<x0?'':(d===x0?'M':'L')+X(d).toFixed(1)+' '+Y(MIN(L)).toFixed(1)).join(' ');
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Estimated minutes further down the list for ${n}">`;
+  [0,10,20].forEach(v=>{const y=Y(v);s+=`<line x1="${pl}" x2="${w}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-4}" y="${y+4}" font-size="10" text-anchor="end">${v}</text>`});
+  const rx=X(REL);s+=`<line x1="${rx}" x2="${rx}" y1="${pt}" y2="${h-pb}" stroke="var(--text-2)"/><text x="${rx+3}" y="${pt+8}" font-size="10">12 Aug</text>`;
+  s+=`<path d="${path(l0)}" fill="none" stroke="${mode==='proposed'?'var(--muted)':'var(--warm)'}" stroke-width="2"${mode==='proposed'?' stroke-dasharray="4 3"':''}/>`;
+  if(mode==='proposed')s+=`<path d="${path(l1)}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;
+  s+=`<text x="${pl}" y="${h-5}" font-size="10">1 Jul</text><text x="${w}" y="${h-5}" font-size="10" text-anchor="end">6 Sep</text></svg>`;
+  return s;
+}
+const PO={T:'Taken: the callout is theirs',D:'Turned down: passed on',M:'No answer in time: passed on'};
+function renderPresenter(){
+  const m=(n,r)=>Math.round(MIN(lvl(n,r)));
+  const quiet=NAMES.filter(n=>stats(n).quiet),busy=NAMES.filter(n=>stats(n).busy);
+  const c0=mode==='today'?'cur':'',c1=mode==='proposed'?'cur':'';
+  const row=(a,b,c)=>`<tr><td>${a}</td><td class="${c0}">${b}</td><td class="${c1}">${c}</td></tr>`;
+  const L0=lvl('Vesper',TODAY),L1=lvl('Vesper',propRules(design));
+  let h=`<div class="sec">Today against the proposal (${DNAME[design]})</div><table class="cmp"><tr><th></th><th class="${c0}">Today (4.2)</th><th class="${c1}">Proposed: ${DNAME[design]}</th></tr>`+
+   row('Ping wait','60 seconds','90 seconds')+
+   row('A ping that passes on','Counts the same as a "no"',design==='cost'?'Counts half as much as a "no"':'Counts the same as a "no"')+
+   row('Way back for quiet responders','None: never eases back',DTXT[design])+
+   row('Responder phone','No reason shown','"What changed" and "what happens next", in plain words, no blame')+
+   row('Handler console','No flags','"Fewer pings than usual" and "More pings than usual" flags for the handler’s own responders, with the reason')+
+   row('Vesper on 6 Sep (estimate)',`${Math.round(MIN(L0))} min further down the list`,design==='reentry'?`${Math.round(MIN(L1))} min (unchanged), plus up to 3 guaranteed pings a week`:`${Math.round(MIN(L1))} min further down the list`)+`</table>`;
+  h+=`<div class="sec">Responders with fewer pings than usual: minutes further down the list on 6 Sep (estimate)</div><table><tr><th>Responder</th><th>Handler</th><th class="n">Today</th><th class="n">Eases back</th><th class="n">Passed-on costs less</th><th class="n">A floor</th><th>Guaranteed re-entry</th></tr>`+
+   quiet.map(n=>`<tr><td>${n}</td><td>${DATA[n].h}</td><td class="n">${m(n,TODAY)}</td><td class="n">${m(n,propRules('fade'))}</td><td class="n">${m(n,propRules('cost'))}</td><td class="n">${m(n,propRules('floor'))}</td><td>${m(n,TODAY)} (unchanged) + up to 3 pings a week</td></tr>`).join('')+`</table>
+   <p class="meta">Return date for each design: <b>not yet known</b>, set by the 90s test. The easing works with the passing of days, so it does help a responder who is never asked; the floor and the cost change help only as far as the new level lifts them into the list.</p>`;
+  h+=`<div class="sec">Busy responders: effect to check before anything ships</div><table><tr><th>Responder</th><th>Handler</th><th class="n">Last 7 days</th><th class="n">Usual</th><th class="n">Level today → ${DNAME[design].toLowerCase()} (min)</th><th>Effect on pings a week</th><th>Limit</th></tr>`+
+   busy.map(n=>{const s=stats(n);return `<tr><td>${n}</td><td>${DATA[n].h}</td><td class="n">${s.last}</td><td class="n">${Math.round(s.usual)}</td><td class="n">${m(n,TODAY)} → ${m(n,propRules(design))}</td><td>${design==='reentry'?'About 1 fewer a week (illustrative: 12 guaranteed pings spread over the other 12 responders)':'Not modelled yet: needs the one-setting-at-a-time replay (step 1)'}</td><td>Stay at or above ${Math.round(s.usual)} a week</td></tr>`}).join('')+`</table>
+   <p class="meta">Proposed limit, for Marcus to confirm: no busy responder falls below their usual weekly pings during the test. Checked weekly by <span class="ph">[name]</span>; <span class="ph">[who]</span> can stop the test within <span class="ph">[how fast]</span>. Kip's two responders are on the Kip view, side by side.</p>`;
+  const cur=current();
+  h+=`<div class="sec">Live ping replay (from the incoming-ping demo, for ${persona})</div>`;
+  if(!cur)h+=`<p class="meta">Run the incoming ping first (Phone: incoming ping), then come back.</p>`;
+  else{const pr=propRules(design),o0=outcomeUnder(cur,60),o1=outcomeUnder(cur,90),ev=DATA[persona].ev;
+    const a0=applyEv(lvl(persona,TODAY),o0,TODAY),a1=applyEv(lvl(persona,pr),o1,pr);
+    h+=`<div class="res"><div class="panel"><h3 style="margin-top:0">Today's rules (60 s)</h3><p><b>${PO[o0]}</b></p><p class="meta">${Math.round(MIN(lvl(persona,TODAY)))} → ${Math.round(MIN(a0))} min further down the list (estimate)</p></div>
+    <div class="panel"><h3 style="margin-top:0">Proposed (90 s, ${DNAME[design].toLowerCase()})</h3><p><b>${PO[o1]}</b></p><p class="meta">${Math.round(MIN(lvl(persona,pr)))} → ${Math.round(MIN(a1))} min further down the list (estimate)</p></div></div>`}
+  h+=`<div class="sec">Estimated place in the list over time: ${persona}</div><div class="panel">${lineChart(persona,760,170)}<p class="meta">${mode==='proposed'?'Dashed grey is today’s rules, purple is the proposal.':'Under today’s rules.'} Minutes further down the list, rebuilt from the ping history.</p></div>`;
+  $('presBody').innerHTML=h;
+}
+
+function render(){
+  $('rulesLine').textContent=rulesText();
+  $('comboHint').textContent=role==='team'?'Phone on the left, the console page for the same responder on the right. Release context below.':'Phone on the left, your console page for the same responder on the right.';
+  renderPing();renderMine();renderRoster();renderDetail();
+  if(screen==='presenter')renderPresenter();
+}
+setRole('team');
+setScreen('combo');
+</script>
+</body>
+</html>
