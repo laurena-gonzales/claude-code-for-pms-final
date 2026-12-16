@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 4.2: the whole story, Modules 1 to 6</title>
+<style>
+:root{--bg:#0a0a14;--panel:#14142a;--line:#2a2a44;--fg:#f4f4f8;--muted:#a4a4bc;--or:#f47230;--bl:#5a9bf0;--aq:#00b894;--vi:#9a86ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;overflow:hidden}
+.deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding:28px 7vw 72px;display:none;flex-direction:column;justify-content:safe center;overflow:auto}
+.slide.on{display:flex}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--or);font-weight:700;margin:0 0 10px}
+h1{font-size:clamp(34px,5.4vw,64px);line-height:1.05;margin:0 0 16px;font-weight:800}
+h2{font-size:clamp(24px,3.1vw,36px);line-height:1.12;margin:0 0 20px;font-weight:800;max-width:30ch}
+p{margin:0 0 10px;max-width:70ch;font-size:clamp(15px,1.45vw,18px)}
+.muted{color:var(--muted)}
+.small{font-size:14px;color:var(--muted);max-width:80ch}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:6px 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card .n{font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1}
+.card .l{font-size:14px;color:var(--muted);margin-top:6px}
+.or{color:var(--or)}.bl{color:var(--bl)}.aq{color:var(--aq)}.vi{color:var(--vi)}
+ul{margin:0 0 12px;padding-left:20px;max-width:70ch}
+li{margin:0 0 6px;font-size:clamp(14px,1.3vw,17px)}
+.bars{display:grid;gap:10px;margin:8px 0 14px;max-width:760px}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:12px;font-size:15px}
+.bar .t{height:22px;background:#1b1b33;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar .v{font-weight:700}
+table{border-collapse:collapse;width:100%;max-width:900px;font-size:clamp(13px,1.3vw,16px);margin:4px 0 14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.pass{color:var(--aq);font-weight:700}.fail{color:var(--or);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-right:6px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 7vw;background:linear-gradient(transparent,var(--bg) 40%)}
+.nav button{font:inherit;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid #3a3a52;background:#1a1a2e;color:var(--fg);cursor:pointer}
+.nav button:hover{background:#25253f}.nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#33334f}.dots i.on{background:var(--or)}
+.count{font-size:13px;color:var(--muted);min-width:60px;text-align:center}
+@media print{body{overflow:visible}.slide{position:static;display:flex!important;min-height:100vh;page-break-after:always}.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide on" aria-label="Title">
+  <p class="kicker">Rook Dispatch · Claude Code for PMs · Modules 1 to 6</p>
+  <h1>Release 4.2 landed badly.<br>Here is why, and what we do next.</h1>
+  <p class="muted">The whole story, from the first complaint to a brief, a prototype and a check that runs every Monday.</p>
+  <p class="small">Rook Industries is a fictional teaching scenario. Figures come from the Rook <code>pings</code> table (1,696 pings, 16 responders), 155 support tickets, four handler interviews and the routing code. Use the arrow keys to move.</p>
+</section>
+
+<section class="slide" aria-label="The situation">
+  <p class="kicker">Module 1 · The situation</p>
+  <h2>I joined two weeks after a release that nobody could explain.</h2>
+  <p>Rook Dispatch ranks available responders, pings the best one, and moves down the list on a turn-down or a missed ping. Release 4.2 shipped on 12 August. Responders stopped answering their phones the way they used to, and complaints went up sharply.</p>
+  <p>4.2 changed three things at once:</p>
+  <div class="grid">
+    <div class="card"><div class="n bl">0.45 → 0.60</div><div class="l">weight on how close the responder is</div></div>
+    <div class="card"><div class="n bl">0.40 → 0.25</div><div class="l">weight on recent acceptance</div></div>
+    <div class="card"><div class="n or">90s → 60s</div><div class="l">how long a ping stays on a phone</div></div>
+  </div>
+  <p class="small">Priya, the previous PM, left on 21 Aug. Her handoff said routing is the risk, and warned against a revert debate.</p>
+</section>
+
+<section class="slide" aria-label="What people said">
+  <p class="kicker">Module 2 · Super Hearing</p>
+  <h2>Handlers and tickets told the same story, with no cause.</h2>
+  <div class="grid">
+    <div class="card"><div class="n or">3×</div><div class="l">tickets: about 8 a week before 12 Aug, 21 to 32 a week after</div></div>
+    <div class="card"><div class="n or">45 of 107</div><div class="l">tickets since release are two ping complaints, and none existed before it</div></div>
+    <div class="card"><div class="n bl">4</div><div class="l">handler interviews (2 to 5 Sep) describing the same symptoms</div></div>
+  </div>
+  <ul>
+    <li><b>"Far fewer pings":</b> 30 tickets from 4 handlers. <b>"Gone before I could answer":</b> 15 tickets from 11 handlers.</li>
+    <li>Aunt Dot's phone "just sits there". Kip's responder was swamped while another one was quiet.</li>
+    <li>The tickets named two wrong responders (Halfmoon and Ashgrove fell only about 20%). The data is what pointed to the real four.</li>
+  </ul>
+  <p class="small">Nobody named a cause. The team had treated it as a seasonal August dip.</p>
+</section>
+
+<section class="slide" aria-label="What the data showed">
+  <p class="kicker">Module 3 · Rewind</p>
+  <h2>Missed pings went up about 8 times, and four responders went almost silent.</h2>
+  <div class="bars" role="img" aria-label="Bar chart: missed pings 2.3 percent before 4.2 and 18.0 percent after; pings per week for the four quiet responders 49 before and 3 after">
+    <div class="bar"><span>Missed pings, before</span><span class="t"><i style="width:12.8%;background:var(--bl)"></i></span><span class="v">2.3%</span></div>
+    <div class="bar"><span>Missed pings, after</span><span class="t"><i style="width:100%;background:var(--or)"></i></span><span class="v or">18.0%</span></div>
+    <div class="bar"><span>The four, a week before</span><span class="t"><i style="width:100%;background:var(--bl)"></i></span><span class="v">about 49</span></div>
+    <div class="bar"><span>The four, a week after</span><span class="t"><i style="width:6%;background:var(--or)"></i></span><span class="v or">about 3</span></div>
+  </div>
+  <ul>
+    <li>Missed pings: 25 of 1,085 before, 110 of 611 after, across all 16 responders. The gap after a miss fell from about 92s to 62s, which confirms the 60-second wait is live.</li>
+    <li>Vesper, Farlight, The Undertow and Meteor Mite lost about 70% of their pings and took none in the last two weeks. The other 12 rose from about 123 to 162 a week.</li>
+    <li>Callouts nobody took: 3 to 8% a week before, 13 to 14% for three weeks after, 6% in the week of 31 Aug.</li>
+  </ul>
+  <p class="small">Followed one responder: Vesper was asked first 75 times before the release, and 11 times after. She took none of those 11 (8 missed, 3 turned down).</p>
+</section>
+
+<section class="slide" aria-label="Why it happens">
+  <p class="kicker">Module 4 · X-Ray Vision</p>
+  <h2>The code explains it: a miss costs more than a take earns, and nothing is forgiven.</h2>
+  <ul>
+    <li>There is <b>no written spec</b> for routing. The rules live only in the code.</li>
+    <li>A taken ping adds 0.08. A turned-down <i>or timed-out</i> ping takes away 0.12. The score never fades. A responder taking under 60% of pings drifts down for good.</li>
+    <li>Rebuilt from the pings, the four fell to about 0.00 by early September. The other 12 stayed at 0.75 to 0.96. Travel time does not explain the four.</li>
+  </ul>
+  <div class="grid">
+    <div class="card"><span class="tag">1</span><b>The 60-second wait</b><div class="l">makes pings time out. Strongest evidence.</div></div>
+    <div class="card"><span class="tag">2</span><b>The never-fading score</b><div class="l">turns misses into lasting silence for four responders.</div></div>
+    <div class="card"><span class="tag">3</span><b>Out-of-area pings</b><div class="l">a lead, not followed up. The closeness weight is not supported.</div></div>
+  </div>
+  <p class="small">Likely, not proven: the scores are rebuilt from the pings, not live, and the table has no response times. Marcus asked on 14 Aug whether the change was meant to cover responders who turn jobs down. The code does not distinguish them, and of the four's 43 unanswered pings after 12 Aug, 33 timed out and 10 were turned down. The ranking was tested with role-played stakeholders only, not the real people.</p>
+</section>
+
+<section class="slide" aria-label="The brief">
+  <p class="kicker">Module 5 · Super Speed</p>
+  <h2>The ask: hold the one-number fix, and test first.</h2>
+  <p>Engineering says a one-number fix could ship this afternoon. Restoring 90 seconds should cut timeouts, but it cannot say whether the four get their pings back, and we could not tell whether it worked. So the brief to Helen asks for three steps:</p>
+  <div class="grid">
+    <div class="card"><span class="tag">1</span><b>Measure first</b><div class="l">Log response times and push delivery. Replay post-4.2 callouts one setting at a time.</div></div>
+    <div class="card"><span class="tag">2</span><b>Time-boxed 90-second test</b><div class="l">One to two weeks, with an end date. What it displaces on 4.3 is Helen's call.</div></div>
+    <div class="card"><span class="tag">3</span><b>A way back for quiet responders</b><div class="l">The score eases back, a timeout costs less than a turn-down, or a floor above zero.</div></div>
+  </div>
+  <ul>
+    <li><b>Success looks like:</b> timed-out pings back near 2 to 3% (18.0% now), and the four getting and taking pings again.</li>
+    <li><b>First-order model:</b> restoring 90s gives timed-out pings of about 2.4% and callouts nobody took of about 6.7% (from 11.1%), assuming responders answer at the same speed.</li>
+    <li><b>Working prototype:</b> a standalone mock with a responder phone and a handler console side by side, a Today and Proposed toggle, and four designs for the way back. Ten role-played handlers and responders reviewed it over three rounds. Their top fix was handler privacy.</li>
+  </ul>
+</section>
+
+<section class="slide" aria-label="Sidekicks">
+  <p class="kicker">Module 6 · Sidekicks</p>
+  <h2>A saved check and a Monday review, so briefs get the same bar.</h2>
+  <p>I built a skill, <code>review-checklist</code>, that checks a brief on three things: <b>problem and evidence</b>, <b>owner and open questions</b>, and <b>success measure and baseline</b>. It hands back a verdict and one question to send the author. A scheduled task runs it every Monday on the briefs in the folder.</p>
+  <table>
+    <tr><th>Brief</th><th>Verdict</th><th>What failed</th></tr>
+    <tr><td>Bulk Callout</td><td class="fail">Not ready</td><td>No owner, no baseline</td></tr>
+    <tr><td>Handler Phone App</td><td class="fail">Not ready</td><td>Not staffed, no baseline</td></tr>
+    <tr><td><b>Requisition Approval Chains</b></td><td class="fail">Not ready</td><td>Phasing "TBD" with no owner or date, no starting count</td></tr>
+    <tr><td>Routing Override Audit Log</td><td class="fail">Send back</td><td>No success measure</td></tr>
+    <tr><td>My director brief</td><td class="fail">Send back</td><td><code>[date]</code> placeholders, Marcus's 14 Aug question unowned</td></tr>
+  </table>
+  <p><b>Send back first: Requisition Approval Chains.</b> It fails two checks and has an owner team that can answer the phasing question. The skill caught gaps in my own brief too.</p>
+</section>
+
+<section class="slide" aria-label="What is still open">
+  <p class="kicker">Where this leaves us</p>
+  <h2>What we know, and what we still have to find out.</h2>
+  <div class="grid">
+    <div class="card"><b class="aq">Known</b><ul style="margin-top:8px"><li>Timed-out pings rose from 2.3% to 18.0% when the wait dropped to 60s.</li><li>Four responders lost about 70% of their pings.</li><li>The code treats a miss like a turn-down and never forgives it.</li></ul></div>
+    <div class="card"><b class="or">Not yet known</b><ul style="margin-top:8px"><li>Why the four missed first: there are no response times, and no push-delivery logging.</li><li>Whether the rebuilt scores match the live ones.</li><li>Whether the change was meant to cover responders who turn jobs down.</li></ul></div>
+    <div class="card"><b class="vi">Needs a person</b><ul style="margin-top:8px"><li>The real Marcus, Wen Li, Helen and Nadia have not confirmed any of this.</li><li>Owners and dates in the brief are still placeholders.</li><li>Which Q3 commitments Helen still holds.</li></ul></div>
+  </div>
+  <p><b>Next:</b> give Helen the brief, get Marcus and Wen Li to start the logging, and send the Requisition brief back with one question.</p>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">← Back</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <span class="count" id="count"></span>
+  <button id="next" aria-label="Next slide">Next →</button>
+</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dots=document.getElementById('dots'),count=document.getElementById('count');
+  var prev=document.getElementById('prev'),next=document.getElementById('next');
+  var i=0;
+  slides.forEach(function(){dots.appendChild(document.createElement('i'))});
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===i)});
+    count.textContent=(i+1)+' / '+slides.length;
+    prev.disabled=i===0;next.disabled=i===slides.length-1;
+    slides[i].scrollTop=0;
+    if(history.replaceState)history.replaceState(null,'','#'+(i+1));
+  }
+  prev.onclick=function(){show(i-1)};next.onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(i+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>

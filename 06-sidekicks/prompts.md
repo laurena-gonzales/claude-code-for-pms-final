@@ -18,8 +18,10 @@ GitHub.
 ---
 
 ### 1.
+Start Module 6
 
 ### 2.
+what else do I need to do to complete module 6?
 
 ### 3.
 
@@ -27,6 +29,6 @@ GitHub.
 
 ## What I found
 
-**Lab A, the skill:** My skill checks ___, and on my director brief it flagged ___.
+**Lab A, the skill:** My skill checks problem and evidence, owner and open questions, and success measure and baseline, and on my director brief it flagged owner and open questions (the `[date]` placeholders, and Marcus's 14 Aug question with no owner or date).
 
-**Lab B, the schedule:** I would send back ___ first, because ___.
+**Lab B, the schedule:** I would send back Requisition Approval Chains first, because it fails two checks and has an owner team that can answer the phasing question.
