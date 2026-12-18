@@ -84,7 +84,9 @@ svg.map{width:100%;height:auto;max-height:calc(100vh - 200px);display:block}
 .nav button:hover:not(:disabled){background:#fff;color:var(--ink)}
 .count{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-align:center;min-width:90px}
 .nav .mid{display:flex;align-items:center;gap:12px}
-@media print{body{overflow:visible}.slide{position:static;display:flex!important;min-height:100vh;page-break-after:always}.nav{display:none}}
+@page{size:13.333in 7.5in;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{overflow:visible}.slide{position:static;display:flex!important;min-height:100vh;height:100vh;overflow:hidden;page-break-after:always;break-after:page;animation:none!important}.slide:last-of-type{page-break-after:auto;break-after:auto}.nav{display:none}.bar{grid-template-columns:120px 1fr 130px}.bar b{white-space:nowrap}#tglPings{display:none}}
+html.printing body{overflow:visible}html.printing .slide{animation:none!important}
 @media (prefers-reduced-motion:reduce){.slide.on{animation:none}.bar .t i,.seg i{transition:none}}
 </style>
 </head>
@@ -130,7 +132,7 @@ svg.map{width:100%;height:auto;max-height:calc(100vh - 200px);display:block}
    <g id="stations"></g>
   </svg>
   <div class="keyrow"><span style="--c:#0f9d8a">Main line: the investigation</span><span style="--c:#c2418a">Branch: the four quiet responders</span><span style="--c:#4a4fd6">Branch: the ranked hypotheses</span><span>Large ring = release day, 12 Aug, where three changes meet</span></div>
-  <p class="small" style="font-size:11px;color:var(--mut);margin:6px 0 0">Rook Industries is a fictional teaching scenario. Data: the <code>pings</code> table (1,696 pings, 16 responders), 155 tickets, four handler interviews, the routing code. A transit-style diagram drawn for this deck, not affiliated with any transport operator. Arrow keys move one stop; <b>M</b> returns to the map; <b>P</b> jumps to the prototype.</p>
+  <p class="small" id="mapnote" style="font-size:11px;color:var(--mut);margin:6px 0 0">Rook Industries is a fictional teaching scenario. Data: the <code>pings</code> table (1,696 pings, 16 responders), 155 tickets, four handler interviews, the routing code. A transit-style diagram drawn for this deck, not affiliated with any transport operator. Arrow keys move one stop; <b>M</b> returns to the map; <b>P</b> jumps to the prototype.</p>
  </div>
 </section>
 
@@ -821,6 +823,17 @@ setScreen(&#x27;combo&#x27;);
     pth.setAttribute('points',pts.join(' '));document.getElementById('rate').textContent=rIn.value+'%';
   }
   rIn.oninput=drawPath;paint('Starts at 0.50. Everyone starts here.');drawPath();
+
+  /* printing / saving as PDF: show final numbers and both ping figures on every page */
+  function printMode(){
+    document.documentElement.classList.add('printing');
+    [].forEach.call(document.querySelectorAll('[data-count]'),function(el){el.textContent=(+el.dataset.count).toFixed(+(el.dataset.dec||0))+(el.dataset.suffix||'')});
+    [].forEach.call(bars.children,function(row,k){row.querySelector('i').style.width=(R[k][2]/20*100)+'%';row.querySelector('b').textContent=R[k][1].toFixed(1)+' → '+R[k][2].toFixed(1)});
+    var mn=document.getElementById('mapnote');if(mn)mn.textContent='Rook Industries is a fictional teaching scenario. Data: the pings table (1,696 pings, 16 responders), 155 tickets, four handler interviews, the routing code. A transit-style diagram drawn for this deck, not affiliated with any transport operator.';
+    var cap=tg.parentNode.querySelector('.sm');if(cap)cap.textContent='Pings a week, before → after 12 Aug, for seven of the 16 responders. Bars show the after figure. Magenta = the four who went quiet.';
+  }
+  window.addEventListener('beforeprint',printMode);
+  if(/[?&]print\b/.test(location.search))printMode();
 
   show((parseInt(location.hash.slice(1),10)||1)-1);
 })();
