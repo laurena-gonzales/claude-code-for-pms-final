@@ -24,6 +24,46 @@ Start Module 6
 what else do I need to do to complete module 6?
 
 ### 3.
+Is there anything remaining from any of the modules that I need to complete before submitting in the LMS?
+
+### 4.
+Run the Monday brief review task now
+
+### 5.
+is this finished?
+
+### 6.
+What are different themes I can consider for this presentation?
+
+### 7.
+What about a lego themed presentation?
+
+### 8.
+I don't really like the lego theme. Let's not save this one. What are some other themes I can consider for the deck?
+
+### 9.
+Newspaper front page is cool, how about that
+
+### 10.
+Make the front page headline more aged looking
+
+### 11.
+add a yellowed paper tint
+
+### 12.
+I don't think I like the newspaper theme either. What other themes could I do?
+
+### 13.
+What about like the Tube in England? That kind of theme?
+
+### 14.
+Can you remove any AI jargon from this deck? I really like the theme!
+
+### 15.
+remove the comic file version
+
+### 16.
+Save the presentation as final-presentation.html
 
 ---
 
